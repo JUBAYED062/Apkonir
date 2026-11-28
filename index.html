@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AppGhor – Download Android Apps</title>
-<meta name="description" content="AppGhor: small, useful Android apps. Free to download.">
+<title>Apkonir – Download Android Apps</title>
+<meta name="description" content="Apkonir: small, useful Android apps. Free to download.">
 <meta name="theme-color" content="#1565d8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -108,9 +108,9 @@ nav button.on span{animation:navpop .45s ease}
 </style>
 </head>
 <body>
-<header><div class="logo" id="logo">AppGhor</div><input class="search" id="q" type="search" placeholder="Search apps" aria-label="Search apps"><button class="av" id="av" aria-label="Account">👤</button></header>
+<header><div class="logo" id="logo">Apkonir</div><input class="search" id="q" type="search" placeholder="Search apps" aria-label="Search apps"><button class="av" id="av" aria-label="Account">👤</button></header>
 <main id="view"></main>
-<footer><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><div>© <span id="yr"></span> AppGhor</div></footer>
+<footer><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><div>© <span id="yr"></span> Apkonir</div></footer>
 <nav id="nav"></nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -223,7 +223,7 @@ function iconEl(a,cls){const im=/\.(png|jpe?g|webp|svg)$/i.test(a.icon)||String(
 function zoom(src){const o=h("div",{class:"lb",onclick:()=>o.remove()},h("img",{src,alt:"Screenshot"}));document.body.append(o)}
 const route=()=>location.hash.replace(/^#\/?/,"")||"home";
 const go=p=>{location.hash="#/"+p};
-function render(){const r=route(),v=$("view");v.replaceChildren();document.title="AppGhor – Download Android Apps";if(rotT)clearInterval(rotT);v.classList.remove("in");void v.offsetWidth;v.classList.add("in");
+function render(){const r=route(),v=$("view");v.replaceChildren();document.title="Apkonir – Download Android Apps";if(rotT)clearInterval(rotT);v.classList.remove("in");void v.offsetWidth;v.classList.add("in");
  [["home","🏠","Home"],["explore","🧭","Explore"],["profile","👤","Profile"]].forEach(()=>{});
  $("nav").replaceChildren(...[["home","🏠","Home"],["explore","🧭","Explore"],["profile","👤","Profile"]].map(([k,i,t])=>
   h("button",{class:(r===k||(k==="profile"&&r==="settings")||(k==="home"&&r.startsWith("app/")))?"on":"",onclick:()=>go(k)},h("span",{},i),t)));
@@ -257,7 +257,7 @@ function detail(a){const isF=favs.includes(a.id);const pop=justFav===a.id;justFa
  const stat=(k,v)=>v?h("div",{class:"stat"},h("b",{},v),h("small",{},k)):null;
  const info=[["Package",a.package],["Version",a.version],["File size",a.size],["Requires Android",a.android],["Updated",a.updated],["Developer",a.developer],["Category",cn&&cn.name]].filter(r=>r[1]);
  const about=a.about&&a.about.length?a.about:[a.desc],box=h("div",{}),sim=data.apps.filter(x=>x.id!==a.id&&x.category===a.category).slice(0,4);
- document.title=a.name+" – AppGhor";
+ document.title=a.name+" – Apkonir";
  const paint=list=>box.replaceChildren(...(list.length?[h("h3",{class:"sub"},"Screenshots"),h("div",{class:"shots"},list.map(src=>h("img",{src,alt:a.name+" screenshot",loading:"lazy",onclick:()=>zoom(src)})))]:[]));
  paint(a.screenshots||[]);
  if(a.hasShots&&db){if(shotCache[a.id])paint(shotCache[a.id]);else db.collection("appshots").doc(a.id).get().then(d=>{if(d.exists){shotCache[a.id]=d.data().list||[];paint(shotCache[a.id])}}).catch(()=>{})}
@@ -277,12 +277,12 @@ function detail(a){const isF=favs.includes(a.id);const pop=justFav===a.id;justFa
 function profile(){const p=h("div",{});
  if(configured&&user){p.append(h("div",{class:"panel"},h("div",{class:"row"},h("div",{class:"ico"},user.photoURL?h("img",{src:user.photoURL,alt:"",referrerpolicy:"no-referrer",style:"width:100%;height:100%;border-radius:16px"}):"👤"),h("div",{},h("h3",{style:"margin:0"},user.displayName||"Your profile"),h("small",{style:"color:var(--mute)"},user.email))),
   h("div",{class:"row sp"},"Favorite apps",h("b",{},String(favs.length)))))}
- else p.append(h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Welcome to AppGhor"),h("p",{style:"color:var(--mute)"},"Sign in with Google to download apps and keep your profile and settings."),h("button",{class:"btn",onclick:signIn},"Sign in with Google")));
+ else p.append(h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Welcome to Apkonir"),h("p",{style:"color:var(--mute)"},"Sign in with Google to download apps and keep your profile and settings."),h("button",{class:"btn",onclick:signIn},"Sign in with Google")));
  const fl=data.apps.filter(a=>favs.includes(a.id));
  if(fl.length)p.append(h("h3",{class:"sec"},"Favorites"),h("div",{class:"grid"},fl.map(card)));
  p.append(h("div",{class:"panel"},h("div",{class:"row sp"},"Settings",h("button",{class:"btn alt",onclick:()=>go("settings")},"Open")),
   isAdmin()&&h("div",{class:"row sp"},"Admin panel",h("button",{class:"btn alt",onclick:()=>go("admin")},"Open")),
-  installEvt&&h("div",{class:"row sp"},"Install AppGhor on your phone",h("button",{class:"btn alt",onclick:()=>{installEvt.prompt();installEvt=null;render()}},"Install")),
+  installEvt&&h("div",{class:"row sp"},"Install Apkonir on your phone",h("button",{class:"btn alt",onclick:()=>{installEvt.prompt();installEvt=null;render()}},"Install")),
   configured&&user&&h("div",{class:"row sp"},"Account",h("button",{class:"btn alt",onclick:()=>auth.signOut()},"Sign out"))));
  return p}
 function seg(key,opts){return h("div",{class:"seg"},opts.map(([v,l])=>h("button",{class:S[key]===v?"on":"",onclick:()=>{S[key]=v;applySettings();render()}},l)))}
