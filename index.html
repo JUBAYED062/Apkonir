@@ -63,6 +63,13 @@ nav button span{font-size:1.4rem}nav button.on{color:var(--ac);font-weight:700}
 footer{text-align:center;color:var(--mute);font-size:.85rem;padding:18px}footer a{color:var(--ac);margin:0 8px}
 button:focus-visible,a:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){.card,.btn,.tile{transition:transform .15s}.card:active,.tile:active{transform:scale(.98)}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin:14px 0}
+.stat{background:var(--soft);border-radius:14px;padding:10px;text-align:center}.stat b{display:block}.stat small{color:var(--mute)}
+.shots{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}.shots img{height:240px;border-radius:14px;border:1px solid var(--line);cursor:zoom-in;flex:none}
+h3.sub{margin:24px 0 8px}ul.clean{margin:0;padding-left:20px;color:var(--mute)}
+.info{width:100%;border-collapse:collapse}.info td{padding:9px 0;border-top:1px solid var(--line)}.info td:first-child{color:var(--mute);width:42%}
+.lb{position:fixed;inset:0;z-index:20;background:#000c;display:grid;place-items:center;cursor:zoom-out}.lb img{max-width:94%;max-height:92%;border-radius:12px}
+.hero .big{overflow:hidden;width:84px;height:84px;display:grid;place-items:center;padding:0;font-size:3rem}
 </style>
 </head>
 <body>
@@ -90,9 +97,11 @@ function applySettings(){const d=document.documentElement;
 function paintAv(){const b=$("av");b.replaceChildren(user&&user.photoURL?h("img",{src:user.photoURL,alt:"",referrerpolicy:"no-referrer"}):"👤")}
 function signIn(){if(!configured){alert("Sign-in is not set up yet. The site owner needs to finish the Firebase setup.");return}
  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert("Sign-in failed: "+e.message))}
+function iconEl(a,cls){const im=/\.(png|jpe?g|webp|svg)$/i.test(a.icon);return h("div",{class:cls||"ico"},im?h("img",{src:a.icon,alt:"",style:"width:100%;height:100%;object-fit:cover;border-radius:inherit"}):a.icon)}
+function zoom(src){const o=h("div",{class:"lb",onclick:()=>o.remove()},h("img",{src,alt:"Screenshot"}));document.body.append(o)}
 const route=()=>location.hash.replace(/^#\/?/,"")||"home";
 const go=p=>{location.hash="#/"+p};
-function render(){const r=route(),v=$("view");v.replaceChildren();
+function render(){const r=route(),v=$("view");v.replaceChildren();document.title="AppGhor – Download Android Apps";
  [["home","🏠","Home"],["explore","🧭","Explore"],["profile","👤","Profile"]].forEach(()=>{});
  $("nav").replaceChildren(...[["home","🏠","Home"],["explore","🧭","Explore"],["profile","👤","Profile"]].map(([k,i,t])=>
   h("button",{class:(r===k||(k==="profile"&&r==="settings")||(k==="home"&&r.startsWith("app/")))?"on":"",onclick:()=>go(k)},h("span",{},i),t)));
@@ -102,11 +111,11 @@ function render(){const r=route(),v=$("view");v.replaceChildren();
  if(r==="settings")return v.append(settings());
  v.append(...home())}
 function card(a){const c=h("div",{class:"card",tabindex:"0",onclick:()=>go("app/"+a.id),onkeydown:e=>{if(e.key==="Enter")go("app/"+a.id)}},
-  h("div",{class:"ico"},a.icon),h("div",{},h("h4",{},a.name),h("small",{},a.desc.length>60?a.desc.slice(0,58)+"…":a.desc)),h("div",{class:"get"},"Get"));return c}
+  iconEl(a),h("div",{},h("h4",{},a.name),h("small",{},a.desc.length>60?a.desc.slice(0,58)+"…":a.desc)),h("div",{class:"get"},"Get"));return c}
 function home(){const q=$("q").value.trim().toLowerCase();
  const items=data.apps.filter(a=>(cat==="all"||a.category===cat)&&(!q||(a.name+a.desc).toLowerCase().includes(q)));
  const f=data.apps[0],out=[];
- if(f&&!q&&cat==="all")out.push(h("div",{class:"hero",onclick:()=>go("app/"+f.id)},h("div",{class:"big"},f.icon),h("div",{},h("h2",{},f.name),h("p",{},f.desc),h("span",{class:"pill"},"View app"))));
+ if(f&&!q&&cat==="all")out.push(h("div",{class:"hero",onclick:()=>go("app/"+f.id)},iconEl(f,"big"),h("div",{},h("h2",{},f.name),h("p",{},f.desc),h("span",{class:"pill"},"View app"))));
  out.push(h("div",{class:"chips"},[{id:"all",name:"All"},...data.categories].map(c=>h("button",{class:"chip"+(c.id===cat?" on":""),onclick:()=>{cat=c.id;render()}},c.name))));
  out.push(h("div",{class:"ad","data-ad":"top"},"Ad space"));
  out.push(h("h3",{class:"sec"},q?"Results":"All apps"));
@@ -115,16 +124,28 @@ function home(){const q=$("q").value.trim().toLowerCase();
 function explore(){return h("div",{},h("h3",{class:"sec"},"Categories"),h("div",{class:"tiles"},data.categories.map(c=>
  h("div",{class:"tile",onclick:()=>{cat=c.id;go("home")}},h("span",{},c.icon),c.name,h("small",{},data.apps.filter(a=>a.category===c.id).length+" apps")))))}
 function detail(a){const isF=favs.includes(a.id);
+ const cn=data.categories.find(c=>c.id===a.category);
  let dl;if(!a.apk)dl=h("span",{class:"btn off"},"Coming soon");
  else if(configured&&!user)dl=h("button",{class:"btn",onclick:signIn},"Sign in to download");
- else dl=h("a",{class:"btn",href:a.apk,download:""},"Download APK");
- const cn=data.categories.find(c=>c.id===a.category);
+ else dl=h("a",{class:"btn",href:a.apk,download:""},"Download APK"+(a.size?" ("+a.size+")":""));
+ const share=()=>{const u=location.href;if(navigator.share)navigator.share({title:a.name,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>alert("Link copied"))};
+ const stat=(k,v)=>v?h("div",{class:"stat"},h("b",{},v),h("small",{},k)):null;
+ const info=[["Package",a.package],["Version",a.version],["File size",a.size],["Requires Android",a.android],["Updated",a.updated],["Developer",a.developer],["Category",cn&&cn.name]].filter(r=>r[1]);
+ const shots=a.screenshots||[],about=a.about&&a.about.length?a.about:[a.desc],sim=data.apps.filter(x=>x.id!==a.id&&x.category===a.category).slice(0,4);
+ document.title=a.name+" – AppGhor";
  return h("div",{},h("button",{class:"back",onclick:()=>history.length>1?history.back():go("home")},"← Back"),
-  h("div",{class:"panel"},h("div",{class:"row"},h("div",{class:"ico"},a.icon),h("div",{},h("h2",{style:"margin:0"},a.name),h("small",{style:"color:var(--mute)"},cn?cn.name:""))),
-   h("p",{},a.desc),h("div",{class:"meta"},h("span",{},"Version "+a.version),h("span",{},a.size),h("span",{},"Updated "+a.updated)),
-   h("div",{class:"row"},dl,h("button",{class:"heart","aria-label":"Favorite",onclick:()=>{favs=isF?favs.filter(x=>x!==a.id):[...favs,a.id];save("ag_favs",favs);render()}},isF?"❤️":"🤍")),
+  h("div",{class:"panel"},
+   h("div",{class:"row"},iconEl(a),h("div",{},h("h2",{style:"margin:0"},a.name),h("small",{style:"color:var(--mute)"},[a.developer,cn&&cn.name].filter(Boolean).join(" • ")))),
+   h("div",{class:"stats"},stat("Version",a.version),stat("Size",a.size),stat("Android",a.android),stat("Updated",a.updated)),
+   h("div",{class:"row"},dl,h("button",{class:"heart","aria-label":"Favorite",onclick:()=>{favs=isF?favs.filter(x=>x!==a.id):[...favs,a.id];save("ag_favs",favs);render()}},isF?"❤️":"🤍"),h("button",{class:"heart","aria-label":"Share",onclick:share},"🔗")),
+   h("div",{class:"note"},"Safe install: when asked, allow “Install from unknown sources” only for apps you trust."),
+   shots.length&&h("div",{},h("h3",{class:"sub"},"Screenshots"),h("div",{class:"shots"},shots.map(src=>h("img",{src,alt:a.name+" screenshot",loading:"lazy",onclick:()=>zoom(src)})))),
    h("div",{class:"ad"},"Ad space"),
-   h("div",{class:"note"},"When installing, your phone may ask to allow “Install from unknown sources”. Allow it only for apps you trust.")))}
+   h("h3",{class:"sub"},"About this app"),about.map(t=>h("p",{},t)),
+   a.whatsnew&&a.whatsnew.length&&h("div",{},h("h3",{class:"sub"},"What’s new"+(a.version?" in "+a.version:"")),h("ul",{class:"clean"},a.whatsnew.map(t=>h("li",{},t)))),
+   a.permissions&&a.permissions.length&&h("div",{},h("h3",{class:"sub"},"Permissions"),h("ul",{class:"clean"},a.permissions.map(t=>h("li",{},t)))),
+   h("h3",{class:"sub"},"App information"),h("table",{class:"info"},info.map(r=>h("tr",{},h("td",{},r[0]),h("td",{},r[1])))),
+   sim.length&&h("div",{},h("h3",{class:"sub"},"You may also like"),h("div",{class:"grid"},sim.map(card)))))}
 function profile(){const p=h("div",{});
  if(configured&&user){p.append(h("div",{class:"panel"},h("div",{class:"row"},h("div",{class:"ico"},user.photoURL?h("img",{src:user.photoURL,alt:"",referrerpolicy:"no-referrer",style:"width:100%;height:100%;border-radius:16px"}):"👤"),h("div",{},h("h3",{style:"margin:0"},user.displayName||"Your profile"),h("small",{style:"color:var(--mute)"},user.email))),
   h("div",{class:"row sp"},"Favorite apps",h("b",{},String(favs.length)))))}
