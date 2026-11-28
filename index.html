@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AppGhor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1565d8;--blue-d:#0d47a1;--ink:#14213d;--mute:#5b6b85;--bg:#f5f8fe;--card:#fff;--line:#dce6f7;--chip:#e8f0fd}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+header{background:var(--blue);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+header b{font-size:1.25rem}
+.lang button{background:transparent;border:1px solid #ffffff99;color:#fff;padding:4px 12px;font:inherit;cursor:pointer}
+.lang button:first-child{border-radius:8px 0 0 8px}.lang button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.lang button.on{background:#fff;color:var(--blue-d)}
+.hero{background:var(--blue);color:#fff;padding:8px 16px 28px}
+.hero h1{font-size:1.6rem;margin:0 0 4px;line-height:1.3}
+.hero p{margin:0 0 14px;color:#dbe8ff}
+.hero input{width:100%;max-width:520px;padding:12px 14px;border:0;border-radius:12px;font:inherit}
+main{max-width:960px;margin:0 auto;padding:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;background:var(--chip);color:var(--blue-d);border:0;border-radius:20px;padding:6px 14px;font:inherit;cursor:pointer}
+.chip.on{background:var(--blue);color:#fff}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;cursor:pointer}
+.card:focus-visible,.chip:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+.ico{flex:none;width:56px;height:56px;border-radius:14px;background:var(--chip);display:grid;place-items:center;font-size:1.8rem}
+.card h3{margin:0;font-size:1.05rem}.card small{color:var(--mute)}
+.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;border:0;border-radius:10px;padding:10px 20px;font:inherit;font-weight:500;cursor:pointer}
+.btn.off{background:#9fb0cc;cursor:not-allowed}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.detail .top{display:flex;gap:14px;align-items:center}
+.detail h2{margin:0}
+.back{background:none;border:0;color:var(--blue-d);font:inherit;cursor:pointer;padding:0 0 10px}
+.meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);margin:14px 0}
+.note{background:#fff8e1;border:1px solid #ffe08a;border-radius:10px;padding:10px 12px;margin-top:14px;font-size:.92rem}
+.ad{margin:16px 0;min-height:60px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);display:grid;place-items:center;font-size:.8rem}
+.empty{color:var(--mute);text-align:center;padding:30px 0}
+footer{text-align:center;color:var(--mute);padding:24px 16px;font-size:.9rem}
+footer a{color:var(--blue-d);margin:0 8px}
+</style>
+</head>
+<body>
+<header><b>AppGhor</b><div class="lang"><button id="bn" class="on">বাংলা</button><button id="en">EN</button></div></header>
+<section class="hero">
+  <h1 id="t-head"></h1><p id="t-sub"></p>
+  <input id="q" type="search" autocomplete="off">
+</section>
+<main>
+  <div id="list-view">
+    <div class="chips" id="chips"></div>
+    <div class="ad" data-ad="top"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div id="detail-view" hidden></div>
+</main>
+<footer>
+  <a href="privacy.html" id="f-priv"></a><a href="terms.html" id="f-terms"></a>
+  <div id="f-copy"></div>
+</footer>
+<script>
+const T={
+ bn:{head:"আপনার দরকারের অ্যাপ, সরাসরি ডাউনলোড",sub:"ছোট ও কাজের অ্যাপ — বিনামূল্যে",ph:"অ্যাপ খুঁজুন…",all:"সব",dl:"APK ডাউনলোড",soon:"শীঘ্রই আসছে",back:"← ফিরে যান",none:"কোনো অ্যাপ পাওয়া যায়নি।",ver:"ভার্সন",size:"সাইজ",upd:"আপডেট",priv:"গোপনীয়তা নীতি",terms:"শর্তাবলী",warn:"ইনস্টল করার সময় ফোন \"অজানা উৎস থেকে ইনস্টল\" অনুমতি চাইতে পারে। শুধু বিশ্বস্ত অ্যাপের জন্য অনুমতি দিন।",fail:"অ্যাপের তালিকা লোড হয়নি। পরে আবার চেষ্টা করুন।"},
+ en:{head:"The apps you need, one tap to download",sub:"Small, useful apps — free",ph:"Search apps…",all:"All",dl:"Download APK",soon:"Coming soon",back:"← Back",none:"No apps found.",ver:"Version",size:"Size",upd:"Updated",priv:"Privacy Policy",terms:"Terms",warn:"Your phone may ask to allow \"Install from unknown sources\". Allow it only for apps you trust.",fail:"Could not load the app list. Try again later."}
+};
+let lang=localStorage.getItem("lang")||"bn",data={categories:[],apps:[]},cat="all";
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+const nm=a=>a["name_"+lang],ds=a=>a["desc_"+lang];
+function setLang(l){lang=l;try{localStorage.setItem("lang",l)}catch(e){}
+ document.documentElement.lang=l;$("bn").classList.toggle("on",l=="bn");$("en").classList.toggle("on",l=="en");
+ const t=T[l];$("t-head").textContent=t.head;$("t-sub").textContent=t.sub;$("q").placeholder=t.ph;
+ $("f-priv").textContent=t.priv;$("f-terms").textContent=t.terms;$("f-copy").textContent="© "+new Date().getFullYear()+" AppGhor";render()}
+function dlBtn(a){const t=T[lang];
+ if(!a.apk){return el("span","btn off",t.soon)}
+ const b=el("a","btn",t.dl);b.href=a.apk;b.setAttribute("download","");return b}
+function render(){const t=T[lang],h=location.hash.slice(1);
+ const app=data.apps.find(a=>a.id===h);
+ $("list-view").hidden=!!app;$("detail-view").hidden=!app;
+ if(app){return renderDetail(app)}
+ const ch=$("chips");ch.replaceChildren();
+ [{id:"all",bn:t.all,en:t.all},...data.categories].forEach(c=>{
+  const b=el("button","chip"+(c.id===cat?" on":""),c[lang]);b.onclick=()=>{cat=c.id;render()};ch.append(b)});
+ const q=$("q").value.trim().toLowerCase();
+ const items=data.apps.filter(a=>(cat==="all"||a.category===cat)&&(!q||(a.name_bn+a.name_en+a.desc_bn+a.desc_en).toLowerCase().includes(q)));
+ const g=$("grid");g.replaceChildren();
+ if(!items.length){g.append(el("div","empty",t.none));return}
+ items.forEach(a=>{const c=el("div","card");c.tabIndex=0;
+  const body=el("div");body.append(el("h3","",nm(a)),el("small","",ds(a)));
+  c.append(el("div","ico",a.icon),body);
+  const go=()=>{location.hash=a.id};c.onclick=go;c.onkeydown=e=>{if(e.key==="Enter")go()};g.append(c)})}
+function renderDetail(a){const t=T[lang],d=$("detail-view");d.replaceChildren();
+ const back=el("button","back",t.back);back.onclick=()=>{location.hash=""};
+ const box=el("div","detail"),top=el("div","top"),hd=el("div");
+ hd.append(el("h2","",nm(a)));top.append(el("div","ico",a.icon),hd);
+ const meta=el("div","meta");
+ meta.append(el("span","",t.ver+": "+a.version),el("span","",t.size+": "+a.size),el("span","",t.upd+": "+a.updated));
+ box.append(top,el("p","",ds(a)),meta,dlBtn(a),el("div","ad"),el("div","note",t.warn));
+ d.append(back,box);window.scrollTo(0,0)}
+$("bn").onclick=()=>setLang("bn");$("en").onclick=()=>setLang("en");
+$("q").oninput=()=>{if(location.hash){location.hash=""}else render()};
+window.onhashchange=render;
+fetch("apps.json").then(r=>r.json()).then(j=>{data=j;setLang(lang)}).catch(()=>{setLang(lang);$("grid").textContent=T[lang].fail});
+</script>
+</body>
+</html>
