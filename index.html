@@ -1,108 +1,155 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en" data-theme="light" data-accent="blue">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AppGhor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AppGhor – Download Android Apps</title>
+<meta name="description" content="AppGhor: small, useful Android apps. Free to download.">
+<meta name="theme-color" content="#1565d8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#1565d8;--blue-d:#0d47a1;--ink:#14213d;--mute:#5b6b85;--bg:#f5f8fe;--card:#fff;--line:#dce6f7;--chip:#e8f0fd}
+:root{--ac:#1565d8;--ac2:#4aa3ff;--ink:#0f1b33;--mute:#5d6b86;--bg:#f4f7fd;--card:#fff;--line:#e0e8f6;--soft:#e8f0fd}
+[data-accent=green]{--ac:#0f8f5f;--ac2:#4fd1a0}[data-accent=purple]{--ac:#6d3fd6;--ac2:#b08cff}[data-accent=orange]{--ac:#e0620d;--ac2:#ffb067}
+[data-theme=dark]{--ink:#eaf0ff;--mute:#9aa8c7;--bg:#0c1424;--card:#142038;--line:#243456;--soft:#1b2b4b}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
-header{background:var(--blue);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
-header b{font-size:1.25rem}
-.lang button{background:transparent;border:1px solid #ffffff99;color:#fff;padding:4px 12px;font:inherit;cursor:pointer}
-.lang button:first-child{border-radius:8px 0 0 8px}.lang button:last-child{border-radius:0 8px 8px 0;border-left:0}
-.lang button.on{background:#fff;color:var(--blue-d)}
-.hero{background:var(--blue);color:#fff;padding:8px 16px 28px}
-.hero h1{font-size:1.6rem;margin:0 0 4px;line-height:1.3}
-.hero p{margin:0 0 14px;color:#dbe8ff}
-.hero input{width:100%;max-width:520px;padding:12px 14px;border:0;border-radius:12px;font:inherit}
-main{max-width:960px;margin:0 auto;padding:16px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
-.chip{flex:none;background:var(--chip);color:var(--blue-d);border:0;border-radius:20px;padding:6px 14px;font:inherit;cursor:pointer}
-.chip.on{background:var(--blue);color:#fff}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;cursor:pointer}
-.card:focus-visible,.chip:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
-.ico{flex:none;width:56px;height:56px;border-radius:14px;background:var(--chip);display:grid;place-items:center;font-size:1.8rem}
-.card h3{margin:0;font-size:1.05rem}.card small{color:var(--mute)}
-.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;border:0;border-radius:10px;padding:10px 20px;font:inherit;font-weight:500;cursor:pointer}
-.btn.off{background:#9fb0cc;cursor:not-allowed}
-.detail{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.detail .top{display:flex;gap:14px;align-items:center}
-.detail h2{margin:0}
-.back{background:none;border:0;color:var(--blue-d);font:inherit;cursor:pointer;padding:0 0 10px}
-.meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);margin:14px 0}
-.note{background:#fff8e1;border:1px solid #ffe08a;border-radius:10px;padding:10px 12px;margin-top:14px;font-size:.92rem}
-.ad{margin:16px 0;min-height:60px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);display:grid;place-items:center;font-size:.8rem}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding-bottom:84px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;gap:10px;align-items:center}
+.logo{font-weight:800;font-size:1.2rem;color:var(--ac);cursor:pointer;white-space:nowrap}
+.search{flex:1;min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit}
+.av{width:38px;height:38px;border-radius:50%;border:0;background:var(--soft);color:var(--ac);font-size:1.1rem;cursor:pointer;overflow:hidden;padding:0;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+main{max-width:980px;margin:0 auto;padding:14px}
+.hero{border-radius:24px;padding:22px;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;gap:16px;align-items:center;cursor:pointer;box-shadow:0 14px 30px -14px var(--ac)}
+.hero .big{font-size:3.4rem;line-height:1;background:#ffffff2e;border-radius:22px;padding:14px}
+.hero h2{margin:0 0 4px;font-size:1.5rem;line-height:1.2}.hero p{margin:0 0 12px;opacity:.92}
+.hero .pill{background:#fff;color:var(--ac);border-radius:20px;padding:6px 16px;font-weight:700;display:inline-block}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px}
+.chip{flex:none;background:var(--soft);color:var(--ink);border:0;border-radius:20px;padding:8px 16px;font:inherit;font-weight:500;cursor:pointer}
+.chip.on{background:var(--ac);color:#fff}
+h3.sec{margin:18px 0 4px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));margin-top:10px}
+.grid.list{grid-template-columns:1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;cursor:pointer}
+.card h4{margin:0;font-size:1.02rem}.card small{color:var(--mute);display:block}
+.ico{flex:none;width:58px;height:58px;border-radius:16px;background:var(--soft);display:grid;place-items:center;font-size:1.9rem}
+.card .get{margin-left:auto;background:var(--soft);color:var(--ac);border-radius:16px;padding:6px 14px;font-weight:700;font-size:.9rem}
+.btn{display:inline-block;background:var(--ac);color:#fff;text-decoration:none;border:0;border-radius:14px;padding:12px 24px;font:inherit;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--ac)}.btn.off{background:var(--line);color:var(--mute);cursor:not-allowed}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:10px}
+.row{display:flex;gap:14px;align-items:center}
+.row.sp{justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.row.sp:first-of-type{border-top:0}
+.meta{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.meta span{background:var(--soft);border-radius:12px;padding:6px 12px;font-size:.88rem}
+.note{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:.88rem;color:var(--mute)}
+.ad{margin:16px 0;min-height:70px;border:1px dashed var(--line);border-radius:14px;color:var(--mute);display:grid;place-items:center;font-size:.78rem}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center;cursor:pointer;font-weight:700}
+.tile span{display:block;font-size:2rem}.tile small{color:var(--mute);font-weight:400}
+.seg{display:flex;gap:6px}.seg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 12px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.dot{width:26px;height:26px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
+.dot.on{box-shadow:0 0 0 2px var(--ink)}
+.back{background:none;border:0;color:var(--ac);font:inherit;font-weight:700;cursor:pointer;padding:6px 0}
+.heart{border:0;background:var(--soft);border-radius:50%;width:44px;height:44px;font-size:1.3rem;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;color:var(--mute);font:inherit;font-size:.78rem;cursor:pointer;display:grid;gap:0;justify-items:center;padding:2px 22px}
+nav button span{font-size:1.4rem}nav button.on{color:var(--ac);font-weight:700}
 .empty{color:var(--mute);text-align:center;padding:30px 0}
-footer{text-align:center;color:var(--mute);padding:24px 16px;font-size:.9rem}
-footer a{color:var(--blue-d);margin:0 8px}
+footer{text-align:center;color:var(--mute);font-size:.85rem;padding:18px}footer a{color:var(--ac);margin:0 8px}
+button:focus-visible,a:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.card,.btn,.tile{transition:transform .15s}.card:active,.tile:active{transform:scale(.98)}}
 </style>
 </head>
 <body>
-<header><b>AppGhor</b><div class="lang"><button id="bn" class="on">বাংলা</button><button id="en">EN</button></div></header>
-<section class="hero">
-  <h1 id="t-head"></h1><p id="t-sub"></p>
-  <input id="q" type="search" autocomplete="off">
-</section>
-<main>
-  <div id="list-view">
-    <div class="chips" id="chips"></div>
-    <div class="ad" data-ad="top"></div>
-    <div class="grid" id="grid"></div>
-  </div>
-  <div id="detail-view" hidden></div>
-</main>
-<footer>
-  <a href="privacy.html" id="f-priv"></a><a href="terms.html" id="f-terms"></a>
-  <div id="f-copy"></div>
-</footer>
+<header><div class="logo" id="logo">AppGhor</div><input class="search" id="q" type="search" placeholder="Search apps" aria-label="Search apps"><button class="av" id="av" aria-label="Account">👤</button></header>
+<main id="view"></main>
+<footer><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><div>© <span id="yr"></span> AppGhor</div></footer>
+<nav id="nav"></nav>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script>
-const T={
- bn:{head:"আপনার দরকারের অ্যাপ, সরাসরি ডাউনলোড",sub:"ছোট ও কাজের অ্যাপ — বিনামূল্যে",ph:"অ্যাপ খুঁজুন…",all:"সব",dl:"APK ডাউনলোড",soon:"শীঘ্রই আসছে",back:"← ফিরে যান",none:"কোনো অ্যাপ পাওয়া যায়নি।",ver:"ভার্সন",size:"সাইজ",upd:"আপডেট",priv:"গোপনীয়তা নীতি",terms:"শর্তাবলী",warn:"ইনস্টল করার সময় ফোন \"অজানা উৎস থেকে ইনস্টল\" অনুমতি চাইতে পারে। শুধু বিশ্বস্ত অ্যাপের জন্য অনুমতি দিন।",fail:"অ্যাপের তালিকা লোড হয়নি। পরে আবার চেষ্টা করুন।"},
- en:{head:"The apps you need, one tap to download",sub:"Small, useful apps — free",ph:"Search apps…",all:"All",dl:"Download APK",soon:"Coming soon",back:"← Back",none:"No apps found.",ver:"Version",size:"Size",upd:"Updated",priv:"Privacy Policy",terms:"Terms",warn:"Your phone may ask to allow \"Install from unknown sources\". Allow it only for apps you trust.",fail:"Could not load the app list. Try again later."}
-};
-let lang=localStorage.getItem("lang")||"bn",data={categories:[],apps:[]},cat="all";
 const $=id=>document.getElementById(id);
-function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
-const nm=a=>a["name_"+lang],ds=a=>a["desc_"+lang];
-function setLang(l){lang=l;try{localStorage.setItem("lang",l)}catch(e){}
- document.documentElement.lang=l;$("bn").classList.toggle("on",l=="bn");$("en").classList.toggle("on",l=="en");
- const t=T[l];$("t-head").textContent=t.head;$("t-sub").textContent=t.sub;$("q").placeholder=t.ph;
- $("f-priv").textContent=t.priv;$("f-terms").textContent=t.terms;$("f-copy").textContent="© "+new Date().getFullYear()+" AppGhor";render()}
-function dlBtn(a){const t=T[lang];
- if(!a.apk){return el("span","btn off",t.soon)}
- const b=el("a","btn",t.dl);b.href=a.apk;b.setAttribute("download","");return b}
-function render(){const t=T[lang],h=location.hash.slice(1);
- const app=data.apps.find(a=>a.id===h);
- $("list-view").hidden=!!app;$("detail-view").hidden=!app;
- if(app){return renderDetail(app)}
- const ch=$("chips");ch.replaceChildren();
- [{id:"all",bn:t.all,en:t.all},...data.categories].forEach(c=>{
-  const b=el("button","chip"+(c.id===cat?" on":""),c[lang]);b.onclick=()=>{cat=c.id;render()};ch.append(b)});
- const q=$("q").value.trim().toLowerCase();
- const items=data.apps.filter(a=>(cat==="all"||a.category===cat)&&(!q||(a.name_bn+a.name_en+a.desc_bn+a.desc_en).toLowerCase().includes(q)));
- const g=$("grid");g.replaceChildren();
- if(!items.length){g.append(el("div","empty",t.none));return}
- items.forEach(a=>{const c=el("div","card");c.tabIndex=0;
-  const body=el("div");body.append(el("h3","",nm(a)),el("small","",ds(a)));
-  c.append(el("div","ico",a.icon),body);
-  const go=()=>{location.hash=a.id};c.onclick=go;c.onkeydown=e=>{if(e.key==="Enter")go()};g.append(c)})}
-function renderDetail(a){const t=T[lang],d=$("detail-view");d.replaceChildren();
- const back=el("button","back",t.back);back.onclick=()=>{location.hash=""};
- const box=el("div","detail"),top=el("div","top"),hd=el("div");
- hd.append(el("h2","",nm(a)));top.append(el("div","ico",a.icon),hd);
- const meta=el("div","meta");
- meta.append(el("span","",t.ver+": "+a.version),el("span","",t.size+": "+a.size),el("span","",t.upd+": "+a.updated));
- box.append(top,el("p","",ds(a)),meta,dlBtn(a),el("div","ad"),el("div","note",t.warn));
- d.append(back,box);window.scrollTo(0,0)}
-$("bn").onclick=()=>setLang("bn");$("en").onclick=()=>setLang("en");
-$("q").oninput=()=>{if(location.hash){location.hash=""}else render()};
-window.onhashchange=render;
-fetch("apps.json").then(r=>r.json()).then(j=>{data=j;setLang(lang)}).catch(()=>{setLang(lang);$("grid").textContent=T[lang].fail});
+const h=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p){if(k.startsWith("on"))e[k]=p[k];else e.setAttribute(k,p[k])}c.flat().filter(x=>x!=null&&x!==false).forEach(x=>e.append(x));return e};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let data={categories:[],apps:[]},cat="all",user=null,auth=null,installEvt=null;
+let S=Object.assign({theme:"light",accent:"blue",layout:"grid"},load("ag_settings",{}));
+let favs=load("ag_favs",[]);
+const cfg=window.FIREBASE_CONFIG||{};
+const configured=!!(window.firebase&&cfg.apiKey&&!cfg.apiKey.startsWith("YOUR"));
+if(configured){firebase.initializeApp(cfg);auth=firebase.auth();auth.onAuthStateChanged(u=>{user=u;paintAv();render()})}
+function applySettings(){const d=document.documentElement;
+ const dark=S.theme==="dark"||(S.theme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
+ d.dataset.theme=dark?"dark":"light";d.dataset.accent=S.accent;save("ag_settings",S)}
+function paintAv(){const b=$("av");b.replaceChildren(user&&user.photoURL?h("img",{src:user.photoURL,alt:"",referrerpolicy:"no-referrer"}):"👤")}
+function signIn(){if(!configured){alert("Sign-in is not set up yet. The site owner needs to finish the Firebase setup.");return}
+ auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert("Sign-in failed: "+e.message))}
+const route=()=>location.hash.replace(/^#\/?/,"")||"home";
+const go=p=>{location.hash="#/"+p};
+function render(){const r=route(),v=$("view");v.replaceChildren();
+ [["home","🏠","Home"],["explore","🧭","Explore"],["profile","👤","Profile"]].forEach(()=>{});
+ $("nav").replaceChildren(...[["home","🏠","Home"],["explore","🧭","Explore"],["profile","👤","Profile"]].map(([k,i,t])=>
+  h("button",{class:(r===k||(k==="profile"&&r==="settings")||(k==="home"&&r.startsWith("app/")))?"on":"",onclick:()=>go(k)},h("span",{},i),t)));
+ if(r.startsWith("app/")){const a=data.apps.find(x=>x.id===r.slice(4));return v.append(a?detail(a):h("div",{class:"empty"},"App not found."))}
+ if(r==="explore")return v.append(explore());
+ if(r==="profile")return v.append(profile());
+ if(r==="settings")return v.append(settings());
+ v.append(...home())}
+function card(a){const c=h("div",{class:"card",tabindex:"0",onclick:()=>go("app/"+a.id),onkeydown:e=>{if(e.key==="Enter")go("app/"+a.id)}},
+  h("div",{class:"ico"},a.icon),h("div",{},h("h4",{},a.name),h("small",{},a.desc.length>60?a.desc.slice(0,58)+"…":a.desc)),h("div",{class:"get"},"Get"));return c}
+function home(){const q=$("q").value.trim().toLowerCase();
+ const items=data.apps.filter(a=>(cat==="all"||a.category===cat)&&(!q||(a.name+a.desc).toLowerCase().includes(q)));
+ const f=data.apps[0],out=[];
+ if(f&&!q&&cat==="all")out.push(h("div",{class:"hero",onclick:()=>go("app/"+f.id)},h("div",{class:"big"},f.icon),h("div",{},h("h2",{},f.name),h("p",{},f.desc),h("span",{class:"pill"},"View app"))));
+ out.push(h("div",{class:"chips"},[{id:"all",name:"All"},...data.categories].map(c=>h("button",{class:"chip"+(c.id===cat?" on":""),onclick:()=>{cat=c.id;render()}},c.name))));
+ out.push(h("div",{class:"ad","data-ad":"top"},"Ad space"));
+ out.push(h("h3",{class:"sec"},q?"Results":"All apps"));
+ out.push(h("div",{class:"grid"+(S.layout==="list"?" list":"")},items.length?items.map(card):h("div",{class:"empty"},"No apps found.")));
+ return out}
+function explore(){return h("div",{},h("h3",{class:"sec"},"Categories"),h("div",{class:"tiles"},data.categories.map(c=>
+ h("div",{class:"tile",onclick:()=>{cat=c.id;go("home")}},h("span",{},c.icon),c.name,h("small",{},data.apps.filter(a=>a.category===c.id).length+" apps")))))}
+function detail(a){const isF=favs.includes(a.id);
+ let dl;if(!a.apk)dl=h("span",{class:"btn off"},"Coming soon");
+ else if(configured&&!user)dl=h("button",{class:"btn",onclick:signIn},"Sign in to download");
+ else dl=h("a",{class:"btn",href:a.apk,download:""},"Download APK");
+ const cn=data.categories.find(c=>c.id===a.category);
+ return h("div",{},h("button",{class:"back",onclick:()=>history.length>1?history.back():go("home")},"← Back"),
+  h("div",{class:"panel"},h("div",{class:"row"},h("div",{class:"ico"},a.icon),h("div",{},h("h2",{style:"margin:0"},a.name),h("small",{style:"color:var(--mute)"},cn?cn.name:""))),
+   h("p",{},a.desc),h("div",{class:"meta"},h("span",{},"Version "+a.version),h("span",{},a.size),h("span",{},"Updated "+a.updated)),
+   h("div",{class:"row"},dl,h("button",{class:"heart","aria-label":"Favorite",onclick:()=>{favs=isF?favs.filter(x=>x!==a.id):[...favs,a.id];save("ag_favs",favs);render()}},isF?"❤️":"🤍")),
+   h("div",{class:"ad"},"Ad space"),
+   h("div",{class:"note"},"When installing, your phone may ask to allow “Install from unknown sources”. Allow it only for apps you trust.")))}
+function profile(){const p=h("div",{});
+ if(configured&&user){p.append(h("div",{class:"panel"},h("div",{class:"row"},h("div",{class:"ico"},user.photoURL?h("img",{src:user.photoURL,alt:"",referrerpolicy:"no-referrer",style:"width:100%;height:100%;border-radius:16px"}):"👤"),h("div",{},h("h3",{style:"margin:0"},user.displayName||"Your profile"),h("small",{style:"color:var(--mute)"},user.email))),
+  h("div",{class:"row sp"},"Favorite apps",h("b",{},String(favs.length)))))}
+ else p.append(h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Welcome to AppGhor"),h("p",{style:"color:var(--mute)"},"Sign in with Google to download apps and keep your profile and settings."),h("button",{class:"btn",onclick:signIn},"Sign in with Google")));
+ const fl=data.apps.filter(a=>favs.includes(a.id));
+ if(fl.length)p.append(h("h3",{class:"sec"},"Favorites"),h("div",{class:"grid"},fl.map(card)));
+ p.append(h("div",{class:"panel"},h("div",{class:"row sp"},"Settings",h("button",{class:"btn alt",onclick:()=>go("settings")},"Open")),
+  installEvt&&h("div",{class:"row sp"},"Install AppGhor on your phone",h("button",{class:"btn alt",onclick:()=>{installEvt.prompt();installEvt=null;render()}},"Install")),
+  configured&&user&&h("div",{class:"row sp"},"Account",h("button",{class:"btn alt",onclick:()=>auth.signOut()},"Sign out"))));
+ return p}
+function seg(key,opts){return h("div",{class:"seg"},opts.map(([v,l])=>h("button",{class:S[key]===v?"on":"",onclick:()=>{S[key]=v;applySettings();render()}},l)))}
+function settings(){const dots=[["blue","#1565d8"],["green","#0f8f5f"],["purple","#6d3fd6"],["orange","#e0620d"]];
+ return h("div",{},h("button",{class:"back",onclick:()=>go("profile")},"← Back"),h("div",{class:"panel"},
+  h("div",{class:"row sp"},"Theme",seg("theme",[["light","Light"],["dark","Dark"],["system","Auto"]])),
+  h("div",{class:"row sp"},"Accent color",h("div",{class:"seg"},dots.map(([k,c])=>h("button",{class:"dot"+(S.accent===k?" on":""),style:"background:"+c,"aria-label":k,onclick:()=>{S.accent=k;applySettings();render()}})))),
+  h("div",{class:"row sp"},"App list layout",seg("layout",[["grid","Grid"],["list","List"]]))))}
+$("logo").onclick=()=>{cat="all";$("q").value="";go("home")};
+$("av").onclick=()=>go("profile");
+$("q").oninput=()=>{if(route()!=="home")go("home");else render()};
+window.onhashchange=()=>{render();window.scrollTo(0,0)};
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(route()==="profile")render()});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(S.theme==="system")applySettings()});
+$("yr").textContent=new Date().getFullYear();applySettings();paintAv();
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+fetch("apps.json").then(r=>r.json()).then(j=>{data=j;render()}).catch(()=>{$("view").textContent="Could not load apps. Please try again later."});
 </script>
 </body>
 </html>
