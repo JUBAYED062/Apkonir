@@ -99,6 +99,12 @@ nav button.on span{animation:navpop .45s ease}
 .sk{pointer-events:none}.sk .ico,.skl{background:linear-gradient(90deg,var(--soft) 25%,var(--line) 50%,var(--soft) 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
 .skl{height:14px;border-radius:8px;margin:6px 0}.skl.s{width:60%}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.fl{display:block;margin:12px 0 0;font-weight:500;font-size:.92rem}
+.fi{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.arow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.arow b{flex:1;min-width:0}
+.tag{font-size:.75rem;background:var(--soft);color:var(--mute);border-radius:10px;padding:2px 8px}
+.btn.sm{padding:6px 14px;border-radius:10px;font-size:.88rem}
 </style>
 </head>
 <body>
@@ -108,24 +114,81 @@ nav button.on span{animation:navpop .45s ease}
 <nav id="nav"></nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const h=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p){if(k.startsWith("on"))e[k]=p[k];else e.setAttribute(k,p[k])}c.flat().filter(x=>x!=null&&x!==false).forEach(x=>e.append(x));return e};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let data={categories:[],apps:[]},cat="all",user=null,auth=null,installEvt=null;
+let data={categories:[],apps:[]},cat="all",user=null,auth=null,installEvt=null,db=null,base=null;
 let S=Object.assign({theme:"light",accent:"blue",layout:"grid"},load("ag_settings",{}));
 let favs=load("ag_favs",[]);
 const cfg=window.FIREBASE_CONFIG||{};
 const configured=!!(window.firebase&&cfg.apiKey&&!cfg.apiKey.startsWith("YOUR"));
-if(configured){firebase.initializeApp(cfg);auth=firebase.auth();auth.onAuthStateChanged(u=>{user=u;paintAv();render()})}
+if(configured){firebase.initializeApp(cfg);auth=firebase.auth();if(firebase.firestore)db=firebase.firestore();auth.onAuthStateChanged(u=>{user=u;paintAv();render()})}
 function applySettings(){const d=document.documentElement;
  const dark=S.theme==="dark"||(S.theme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
  d.dataset.theme=dark?"dark":"light";d.dataset.accent=S.accent;save("ag_settings",S)}
 function paintAv(){const b=$("av");b.replaceChildren(user&&user.photoURL?h("img",{src:user.photoURL,alt:"",referrerpolicy:"no-referrer"}):"👤")}
 function signIn(){if(!configured){alert("Sign-in is not set up yet. The site owner needs to finish the Firebase setup.");return}
  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert("Sign-in failed: "+e.message))}
+
+const ADMIN=String(window.ADMIN_EMAIL||"").toLowerCase();
+function isAdmin(){return !!(user&&user.email&&ADMIN&&user.email.toLowerCase()===ADMIN)}
+function mergeApps(list){if(!base)return;const ids=new Set(list.map(a=>a.id));
+ list.sort((a,b)=>(b.ts||0)-(a.ts||0));
+ data={categories:base.categories,apps:[...list,...base.apps.filter(a=>!ids.has(a.id))]};
+ if(route()!=="admin")render()}
+function loadRemote(force){if(!db)return;
+ const c=load("ag_fb_apps",null);
+ if(!force&&c&&Date.now()-c.t<600000){mergeApps(c.apps);return}
+ db.collection("apps").where("published","==",true).get().then(sn=>{
+  const list=sn.docs.map(d=>Object.assign({id:d.id},d.data()));save("ag_fb_apps",{t:Date.now(),apps:list});mergeApps(list)}).catch(()=>{})}
+function adminView(){
+ if(!isAdmin())return h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Admin only"),h("p",{style:"color:var(--mute)"},"Sign in with the admin Google account to manage apps."),user?null:h("button",{class:"btn",onclick:signIn},"Sign in with Google"));
+ if(!db)return h("div",{class:"panel"},"Database is not ready. Check the Firestore setup step.");
+ const f={};let editId=null;
+ const lines=v=>v.split("\n").map(x=>x.trim()).filter(Boolean);
+ const fld=(k,l,ph,area)=>{const p={class:"fi",placeholder:ph||""};if(area)p.rows="4";const i=h(area?"textarea":"input",p);f[k]=i;return h("label",{class:"fl"},l,i)};
+ f.category=h("select",{class:"fi"},data.categories.map(c=>h("option",{value:c.id},c.name)));
+ f.published=h("input",{type:"checkbox"});f.published.checked=true;
+ const listBox=h("div",{});
+ const clear=()=>{editId=null;Object.keys(f).forEach(k=>{if(k==="published")f[k].checked=true;else if(k!=="category")f[k].value=""});title.textContent="Add a new app"};
+ const title=h("h3",{style:"margin-top:0"},"Add a new app");
+ const fill=a=>{editId=a.id;title.textContent="Edit: "+a.name;
+  ["name","icon","desc","developer","package","version","size","android","apk"].forEach(k=>f[k].value=a[k]||"");
+  f.about.value=(a.about||[]).join("\n\n");f.whatsnew.value=(a.whatsnew||[]).join("\n");f.permissions.value=(a.permissions||[]).join("\n");f.screenshots.value=(a.screenshots||[]).join("\n");
+  f.category.value=a.category||"";f.published.checked=a.published!==false;window.scrollTo(0,0)};
+ const refresh=()=>db.collection("apps").get().then(sn=>{listBox.replaceChildren(...sn.docs.map(d=>{const a=Object.assign({id:d.id},d.data());
+  return h("div",{class:"arow"},h("b",{},a.name),h("span",{class:"tag"},a.published===false?"Draft":"Live"),
+   h("button",{class:"btn alt sm",onclick:()=>fill(a)},"Edit"),
+   h("button",{class:"btn alt sm",onclick:()=>{if(confirm("Delete "+a.name+"?"))db.collection("apps").doc(a.id).delete().then(()=>{save("ag_fb_apps",null);refresh();loadRemote(true)}).catch(e=>alert(e.message))}},"Delete"))}));
+  if(!sn.docs.length)listBox.append(h("div",{class:"empty"},"No apps yet."))}).catch(e=>listBox.textContent="Could not load: "+e.message);
+ const saveApp=()=>{const name=f.name.value.trim(),desc=f.desc.value.trim();
+  if(!name||!desc){alert("App name and short description are required.");return}
+  const id=editId||name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  if(!id){alert("Use English letters in the app name.");return}
+  const o={name,desc,icon:f.icon.value.trim()||"📦",about:f.about.value.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean),whatsnew:lines(f.whatsnew.value),permissions:lines(f.permissions.value),
+   category:f.category.value,developer:f.developer.value.trim(),package:f.package.value.trim(),version:f.version.value.trim(),size:f.size.value.trim(),android:f.android.value.trim(),
+   apk:f.apk.value.trim(),screenshots:lines(f.screenshots.value),published:f.published.checked,updated:new Date().toISOString().slice(0,10),ts:Date.now()};
+  db.collection("apps").doc(id).set(o).then(()=>{alert(o.published?"Published! It will appear on the site shortly.":"Saved as draft.");save("ag_fb_apps",null);clear();refresh();loadRemote(true)}).catch(e=>alert("Could not save: "+e.message))};
+ refresh();
+ return h("div",{},h("button",{class:"back",onclick:()=>go("profile")},"← Back"),
+  h("div",{class:"panel"},title,
+   fld("name","App name","e.g. Nova AI"),fld("icon","Icon (emoji or image link)","✨"),fld("desc","Short description","One line shown on the card"),
+   h("label",{class:"fl"},"Category",f.category),
+   fld("apk","APK download link","Paste the GitHub release link"),
+   h("div",{class:"two"},fld("version","Version","1.0"),fld("size","File size","10 MB")),
+   h("div",{class:"two"},fld("android","Requires Android","7.0+"),fld("developer","Developer","Your name")),
+   fld("package","Package name","com.example.app"),
+   fld("about","About this app (blank line between paragraphs)","",true),
+   fld("whatsnew","What’s new (one per line)","",true),
+   fld("permissions","Permissions (one per line)","",true),
+   fld("screenshots","Screenshot links (one per line)","",true),
+   h("label",{class:"fl"},f.published," Published (untick to save as draft)"),
+   h("div",{class:"row",style:"margin-top:16px"},h("button",{class:"btn",onclick:saveApp},"Publish"),h("button",{class:"btn alt",onclick:clear},"Clear form"))),
+  h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Your apps"),listBox))}
 let animCards=true,justFav=null,rotT=null;
 const WORDS=["everyday life","learning","fun","smart work"];
 function countUp(el,n){let t0=null;const f=t=>{t0=t0||t;const p=Math.min((t-t0)/700,1);el.textContent=Math.round(n*p);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
@@ -144,6 +207,7 @@ function render(){const r=route(),v=$("view");v.replaceChildren();document.title
  if(r==="explore")return v.append(explore());
  if(r==="profile")return v.append(profile());
  if(r==="settings")return v.append(settings());
+ if(r==="admin")return v.append(adminView());
  v.append(...home());startIntro()}
 function card(a){const c=h("div",{class:"card",tabindex:"0",onclick:()=>go("app/"+a.id),onkeydown:e=>{if(e.key==="Enter")go("app/"+a.id)}},
   iconEl(a),h("div",{},h("h4",{},a.name),h("small",{},a.desc.length>60?a.desc.slice(0,58)+"…":a.desc)),h("div",{class:"get"},"Get"));return c}
@@ -190,6 +254,7 @@ function profile(){const p=h("div",{});
  const fl=data.apps.filter(a=>favs.includes(a.id));
  if(fl.length)p.append(h("h3",{class:"sec"},"Favorites"),h("div",{class:"grid"},fl.map(card)));
  p.append(h("div",{class:"panel"},h("div",{class:"row sp"},"Settings",h("button",{class:"btn alt",onclick:()=>go("settings")},"Open")),
+  isAdmin()&&h("div",{class:"row sp"},"Admin panel",h("button",{class:"btn alt",onclick:()=>go("admin")},"Open")),
   installEvt&&h("div",{class:"row sp"},"Install AppGhor on your phone",h("button",{class:"btn alt",onclick:()=>{installEvt.prompt();installEvt=null;render()}},"Install")),
   configured&&user&&h("div",{class:"row sp"},"Account",h("button",{class:"btn alt",onclick:()=>auth.signOut()},"Sign out"))));
  return p}
@@ -208,7 +273,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(S.t
 $("yr").textContent=new Date().getFullYear();applySettings();paintAv();
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 $("view").append(...[0,1,2,3].map(()=>h("div",{class:"card sk"},h("div",{class:"ico"}),h("div",{style:"flex:1"},h("div",{class:"skl"}),h("div",{class:"skl s"})))));
-fetch("apps.json").then(r=>r.json()).then(j=>{data=j;render()}).catch(()=>{$("view").textContent="Could not load apps. Please try again later."});
+fetch("apps.json").then(r=>r.json()).then(j=>{base=j;data=j;render();loadRemote()}).catch(()=>{$("view").textContent="Could not load apps. Please try again later."});
 </script>
 </body>
 </html>
