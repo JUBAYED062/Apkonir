@@ -1,18 +1,16 @@
 {
   "categories": [
-    { "id": "ai", "bn": "এআই", "en": "AI" },
-    { "id": "tools", "bn": "টুলস", "en": "Tools" },
-    { "id": "education", "bn": "শিক্ষা", "en": "Education" },
-    { "id": "games", "bn": "গেম", "en": "Games" }
+    { "id": "ai", "name": "AI", "icon": "🤖" },
+    { "id": "tools", "name": "Tools", "icon": "🧰" },
+    { "id": "education", "name": "Education", "icon": "📚" },
+    { "id": "games", "name": "Games", "icon": "🎮" }
   ],
   "apps": [
     {
       "id": "nova-ai",
       "icon": "✨",
-      "name_bn": "Nova AI",
-      "name_en": "Nova AI",
-      "desc_bn": "বাংলায় কথা বলা যায় এমন এআই সহকারী অ্যাপ।",
-      "desc_en": "An AI assistant app you can chat with in Bangla.",
+      "name": "Nova AI",
+      "desc": "Your smart AI assistant. Chat, ask questions and get help instantly.",
       "category": "ai",
       "version": "1.0",
       "size": "10 MB",
@@ -22,10 +20,8 @@
     {
       "id": "sample-tool",
       "icon": "🧰",
-      "name_bn": "নমুনা টুল",
-      "name_en": "Sample Tool",
-      "desc_bn": "এটি একটি নমুনা অ্যাপ। এর জায়গায় আপনার নিজের অ্যাপ বসান।",
-      "desc_en": "This is a sample app. Replace it with your own.",
+      "name": "Sample Tool",
+      "desc": "This is a sample app. Replace it with your own app details.",
       "category": "tools",
       "version": "0.1",
       "size": "3 MB",
