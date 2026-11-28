@@ -145,57 +145,81 @@ function loadRemote(force){if(!db)return;
  if(!force&&c&&Date.now()-c.t<600000){mergeApps(c.apps);return}
  db.collection("apps").where("published","==",true).get().then(sn=>{
   const list=sn.docs.map(d=>Object.assign({id:d.id},d.data()));save("ag_fb_apps",{t:Date.now(),apps:list});mergeApps(list)}).catch(()=>{})}
+function fmtSize(b){return b>=1e9?(b/1e9).toFixed(2)+" GB":b>=1e6?(b/1e6).toFixed(1)+" MB":Math.max(1,Math.round(b/1e3))+" KB"}
+function imgToData(file,max,q,sq){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+ let sx=0,sy=0,sw=im.width,sh=im.height;if(sq){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}
+ const k=Math.min(1,max/Math.max(sw,sh)),w=Math.round(sw*k),hh=Math.round(sh*k),c=document.createElement("canvas");c.width=w;c.height=hh;
+ const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,hh);x.drawImage(im,sx,sy,sw,sh,0,0,w,hh);res(c.toDataURL("image/jpeg",q))};im.src=fr.result};fr.readAsDataURL(file)})}
+const shotCache={};
+function pick(accept,cb,multi){const i=document.createElement("input");i.type="file";i.accept=accept;if(multi)i.multiple=true;i.onchange=()=>{if(i.files&&i.files.length)cb([...i.files])};i.click()}
 function adminView(){
  if(!isAdmin())return h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Admin only"),h("p",{style:"color:var(--mute)"},"Sign in with the admin Google account to manage apps."),user?null:h("button",{class:"btn",onclick:signIn},"Sign in with Google"));
  if(!db)return h("div",{class:"panel"},"Database is not ready. Check the Firestore setup step.");
- const f={};let editId=null;
+ const f={};let editId=null,iconData="",shots=[];
  const lines=v=>v.split("\n").map(x=>x.trim()).filter(Boolean);
  const fld=(k,l,ph,area)=>{const p={class:"fi",placeholder:ph||""};if(area)p.rows="4";const i=h(area?"textarea":"input",p);f[k]=i;return h("label",{class:"fl"},l,i)};
  f.category=h("select",{class:"fi"},data.categories.map(c=>h("option",{value:c.id},c.name)));
  f.published=h("input",{type:"checkbox"});f.published.checked=true;
- const listBox=h("div",{});
- const clear=()=>{editId=null;Object.keys(f).forEach(k=>{if(k==="published")f[k].checked=true;else if(k!=="category")f[k].value=""});title.textContent="Add a new app"};
+ const iconPrev=h("div",{class:"ico"},"📦"),shotBox=h("div",{class:"shots"}),apkNote=h("small",{style:"color:var(--mute);display:block;margin-top:6px"},"");
+ const paintIcon=()=>iconPrev.replaceChildren(iconData?h("img",{src:iconData,alt:"",style:"width:100%;height:100%;object-fit:cover;border-radius:inherit"}):((f.icon&&f.icon.value)||"📦"));
+ const paintShots=()=>shotBox.replaceChildren(...shots.map((src,i)=>h("div",{style:"position:relative;flex:none"},h("img",{src,alt:"",style:"height:150px;border-radius:12px;border:1px solid var(--line)"}),
+  h("button",{class:"heart","aria-label":"Remove",style:"position:absolute;top:4px;right:4px;width:30px;height:30px;font-size:.9rem",onclick:()=>{shots.splice(i,1);paintShots()}},"✕"))));
+ const addShots=()=>{if(shots.length>=5){alert("Maximum 5 screenshots.");return}
+  pick("image/*",async fl=>{for(const file of fl){if(shots.length>=5)break;try{shots.push(await imgToData(file,960,.7,false))}catch(e){alert("Could not read that image.")}}paintShots()},true)};
  const title=h("h3",{style:"margin-top:0"},"Add a new app");
+ const clear=()=>{editId=null;iconData="";shots=[];apkNote.textContent="";Object.keys(f).forEach(k=>{if(k==="published")f[k].checked=true;else if(k!=="category")f[k].value=""});paintIcon();paintShots();title.textContent="Add a new app"};
  const fill=a=>{editId=a.id;title.textContent="Edit: "+a.name;
-  ["name","icon","desc","developer","package","version","size","android","apk"].forEach(k=>f[k].value=a[k]||"");
-  f.about.value=(a.about||[]).join("\n\n");f.whatsnew.value=(a.whatsnew||[]).join("\n");f.permissions.value=(a.permissions||[]).join("\n");f.screenshots.value=(a.screenshots||[]).join("\n");
-  f.category.value=a.category||"";f.published.checked=a.published!==false;window.scrollTo(0,0)};
+  ["name","desc","developer","package","version","size","android","apk"].forEach(k=>f[k].value=a[k]||"");
+  iconData=String(a.icon||"").startsWith("data:")?a.icon:"";f.icon.value=iconData?"":(a.icon||"");
+  f.about.value=(a.about||[]).join("\n\n");f.whatsnew.value=(a.whatsnew||[]).join("\n");f.permissions.value=(a.permissions||[]).join("\n");
+  f.category.value=a.category||"";f.published.checked=a.published!==false;shots=[...(a.screenshots||[])];
+  if(a.hasShots)db.collection("appshots").doc(a.id).get().then(d=>{if(d.exists){shots=[...(d.data().list||[])];paintShots()}}).catch(()=>{});
+  paintIcon();paintShots();window.scrollTo(0,0)};
+ const listBox=h("div",{});
  const refresh=()=>db.collection("apps").get().then(sn=>{listBox.replaceChildren(...sn.docs.map(d=>{const a=Object.assign({id:d.id},d.data());
   return h("div",{class:"arow"},h("b",{},a.name),h("span",{class:"tag"},a.published===false?"Draft":"Live"),
    h("button",{class:"btn alt sm",onclick:()=>fill(a)},"Edit"),
-   h("button",{class:"btn alt sm",onclick:()=>{if(confirm("Delete "+a.name+"?"))db.collection("apps").doc(a.id).delete().then(()=>{save("ag_fb_apps",null);refresh();loadRemote(true)}).catch(e=>alert(e.message))}},"Delete"))}));
+   h("button",{class:"btn alt sm",onclick:()=>{if(confirm("Delete "+a.name+"?"))Promise.all([db.collection("apps").doc(a.id).delete(),db.collection("appshots").doc(a.id).delete()]).then(()=>{save("ag_fb_apps",null);refresh();loadRemote(true)}).catch(e=>alert(e.message))}},"Delete"))}));
   if(!sn.docs.length)listBox.append(h("div",{class:"empty"},"No apps yet."))}).catch(e=>listBox.textContent="Could not load: "+e.message);
  const saveApp=()=>{const name=f.name.value.trim(),desc=f.desc.value.trim();
   if(!name||!desc){alert("App name and short description are required.");return}
   const id=editId||name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   if(!id){alert("Use English letters in the app name.");return}
-  const o={name,desc,icon:f.icon.value.trim()||"📦",about:f.about.value.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean),whatsnew:lines(f.whatsnew.value),permissions:lines(f.permissions.value),
+  if(JSON.stringify(shots).length>900000){alert("Screenshots are too large. Remove one.");return}
+  const o={name,desc,icon:iconData||f.icon.value.trim()||"📦",about:f.about.value.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean),whatsnew:lines(f.whatsnew.value),permissions:lines(f.permissions.value),
    category:f.category.value,developer:f.developer.value.trim(),package:f.package.value.trim(),version:f.version.value.trim(),size:f.size.value.trim(),android:f.android.value.trim(),
-   apk:f.apk.value.trim(),screenshots:lines(f.screenshots.value),published:f.published.checked,updated:new Date().toISOString().slice(0,10),ts:Date.now()};
-  db.collection("apps").doc(id).set(o).then(()=>{alert(o.published?"Published! It will appear on the site shortly.":"Saved as draft.");save("ag_fb_apps",null);clear();refresh();loadRemote(true)}).catch(e=>alert("Could not save: "+e.message))};
- refresh();
- return h("div",{},h("button",{class:"back",onclick:()=>go("profile")},"← Back"),
-  h("div",{class:"panel"},title,
-   fld("name","App name","e.g. Nova AI"),fld("icon","Icon (emoji or image link)","✨"),fld("desc","Short description","One line shown on the card"),
-   h("label",{class:"fl"},"Category",f.category),
-   fld("apk","APK download link","Paste the GitHub release link"),
-   h("div",{class:"two"},fld("version","Version","1.0"),fld("size","File size","10 MB")),
-   h("div",{class:"two"},fld("android","Requires Android","7.0+"),fld("developer","Developer","Your name")),
-   fld("package","Package name","com.example.app"),
-   fld("about","About this app (blank line between paragraphs)","",true),
-   fld("whatsnew","What’s new (one per line)","",true),
-   fld("permissions","Permissions (one per line)","",true),
-   fld("screenshots","Screenshot links (one per line)","",true),
-   h("label",{class:"fl"},f.published," Published (untick to save as draft)"),
-   h("div",{class:"row",style:"margin-top:16px"},h("button",{class:"btn",onclick:saveApp},"Publish"),h("button",{class:"btn alt",onclick:clear},"Clear form"))),
-  h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Your apps"),listBox))}
+   apk:f.apk.value.trim(),screenshots:[],hasShots:shots.length>0,published:f.published.checked,updated:new Date().toISOString().slice(0,10),ts:Date.now()};
+  const ops=[db.collection("apps").doc(id).set(o),shots.length?db.collection("appshots").doc(id).set({list:shots}):db.collection("appshots").doc(id).delete()];
+  Promise.all(ops).then(()=>{delete shotCache[id];alert(o.published?"Published! It will appear on the site shortly.":"Saved as draft.");save("ag_fb_apps",null);clear();refresh();loadRemote(true)}).catch(e=>alert("Could not save: "+e.message))};
+ const panel=h("div",{class:"panel"},title,
+  fld("name","App name","e.g. Nova AI"),
+  h("div",{class:"fl"},"App icon",h("div",{class:"row",style:"margin-top:6px"},iconPrev,h("button",{class:"btn alt sm",onclick:()=>pick("image/*",async fl=>{try{iconData=await imgToData(fl[0],192,.85,true);paintIcon()}catch(e){alert("Could not read that image.")}})},"Choose picture"))),
+  fld("icon","Or type an emoji","✨"),
+  fld("desc","Short description","One line shown on the card"),
+  h("label",{class:"fl"},"Category",f.category),
+  h("div",{class:"fl"},"Screenshots (up to 5)",h("div",{style:"margin:8px 0"},shotBox),h("button",{class:"btn alt sm",onclick:addShots},"+ Add screenshot")),
+  fld("apk","APK download link","Paste the GitHub release link"),
+  h("div",{class:"row",style:"margin-top:8px;flex-wrap:wrap"},
+   h("button",{class:"btn alt sm",onclick:()=>pick("*/*",fl=>{const file=fl[0];f.size.value=fmtSize(file.size);apkNote.textContent="Picked "+file.name+". File size filled in: "+fmtSize(file.size)+". Now upload this APK on GitHub Releases and paste its link above."})},"Pick APK (fills size)"),
+   h("a",{class:"btn alt sm",href:"https://github.com/JUBAYED062/appghor/releases/new",target:"_blank",rel:"noopener"},"Open GitHub to upload APK")),apkNote,
+  h("div",{class:"two"},fld("version","Version","1.0"),fld("size","File size","auto-filled")),
+  h("div",{class:"two"},fld("android","Requires Android","7.0+"),fld("developer","Developer","Your name")),
+  fld("package","Package name","com.example.app"),
+  fld("about","About this app (blank line between paragraphs)","",true),
+  fld("whatsnew","What’s new (one per line)","",true),
+  fld("permissions","Permissions (one per line)","",true),
+  h("label",{class:"fl"},f.published," Published (untick to save as draft)"),
+  h("div",{class:"row",style:"margin-top:16px"},h("button",{class:"btn",onclick:saveApp},"Publish"),h("button",{class:"btn alt",onclick:clear},"Clear form")));
+ f.icon.oninput=()=>{iconData="";paintIcon()};
+ paintIcon();paintShots();refresh();
+ return h("div",{},h("button",{class:"back",onclick:()=>go("profile")},"← Back"),panel,h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Your apps"),listBox))}
 let animCards=true,justFav=null,rotT=null;
 const WORDS=["everyday life","learning","fun","smart work"];
 function countUp(el,n){let t0=null;const f=t=>{t0=t0||t;const p=Math.min((t-t0)/700,1);el.textContent=Math.round(n*p);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function startIntro(){const v=$("view"),c=v.querySelector(".cnt"),r=v.querySelector(".rot");
  if(c)countUp(c,data.apps.length);
  if(r){let i=0;rotT=setInterval(()=>{i=(i+1)%WORDS.length;r.style.opacity=0;r.style.transform="translateY(8px)";setTimeout(()=>{r.textContent=WORDS[i];r.style.opacity=1;r.style.transform="none"},260)},2400)}}
-function iconEl(a,cls){const im=/\.(png|jpe?g|webp|svg)$/i.test(a.icon);return h("div",{class:cls||"ico"},im?h("img",{src:a.icon,alt:"",style:"width:100%;height:100%;object-fit:cover;border-radius:inherit"}):a.icon)}
+function iconEl(a,cls){const im=/\.(png|jpe?g|webp|svg)$/i.test(a.icon)||String(a.icon).startsWith("data:image");return h("div",{class:cls||"ico"},im?h("img",{src:a.icon,alt:"",style:"width:100%;height:100%;object-fit:cover;border-radius:inherit"}):a.icon)}
 function zoom(src){const o=h("div",{class:"lb",onclick:()=>o.remove()},h("img",{src,alt:"Screenshot"}));document.body.append(o)}
 const route=()=>location.hash.replace(/^#\/?/,"")||"home";
 const go=p=>{location.hash="#/"+p};
@@ -232,15 +256,18 @@ function detail(a){const isF=favs.includes(a.id);const pop=justFav===a.id;justFa
  const share=()=>{const u=location.href;if(navigator.share)navigator.share({title:a.name,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>alert("Link copied"))};
  const stat=(k,v)=>v?h("div",{class:"stat"},h("b",{},v),h("small",{},k)):null;
  const info=[["Package",a.package],["Version",a.version],["File size",a.size],["Requires Android",a.android],["Updated",a.updated],["Developer",a.developer],["Category",cn&&cn.name]].filter(r=>r[1]);
- const shots=a.screenshots||[],about=a.about&&a.about.length?a.about:[a.desc],sim=data.apps.filter(x=>x.id!==a.id&&x.category===a.category).slice(0,4);
+ const about=a.about&&a.about.length?a.about:[a.desc],box=h("div",{}),sim=data.apps.filter(x=>x.id!==a.id&&x.category===a.category).slice(0,4);
  document.title=a.name+" – AppGhor";
+ const paint=list=>box.replaceChildren(...(list.length?[h("h3",{class:"sub"},"Screenshots"),h("div",{class:"shots"},list.map(src=>h("img",{src,alt:a.name+" screenshot",loading:"lazy",onclick:()=>zoom(src)})))]:[]));
+ paint(a.screenshots||[]);
+ if(a.hasShots&&db){if(shotCache[a.id])paint(shotCache[a.id]);else db.collection("appshots").doc(a.id).get().then(d=>{if(d.exists){shotCache[a.id]=d.data().list||[];paint(shotCache[a.id])}}).catch(()=>{})}
  return h("div",{},h("button",{class:"back",onclick:()=>history.length>1?history.back():go("home")},"← Back"),
   h("div",{class:"panel"},
    h("div",{class:"row"},iconEl(a),h("div",{},h("h2",{style:"margin:0"},a.name),h("small",{style:"color:var(--mute)"},[a.developer,cn&&cn.name].filter(Boolean).join(" • ")))),
    h("div",{class:"stats"},stat("Version",a.version),stat("Size",a.size),stat("Android",a.android),stat("Updated",a.updated)),
    h("div",{class:"row"},dl,h("button",{class:"heart"+(pop?" pop":""),"aria-label":"Favorite",onclick:()=>{if(!isF)justFav=a.id;favs=isF?favs.filter(x=>x!==a.id):[...favs,a.id];save("ag_favs",favs);render()}},isF?"❤️":"🤍"),h("button",{class:"heart","aria-label":"Share",onclick:share},"🔗")),
    h("div",{class:"note"},"Safe install: when asked, allow “Install from unknown sources” only for apps you trust."),
-   shots.length&&h("div",{},h("h3",{class:"sub"},"Screenshots"),h("div",{class:"shots"},shots.map(src=>h("img",{src,alt:a.name+" screenshot",loading:"lazy",onclick:()=>zoom(src)})))),
+   box,
    h("div",{class:"ad"},"Ad space"),
    h("h3",{class:"sub"},"About this app"),about.map(t=>h("p",{},t)),
    a.whatsnew&&a.whatsnew.length&&h("div",{},h("h3",{class:"sub"},"What’s new"+(a.version?" in "+a.version:"")),h("ul",{class:"clean"},a.whatsnew.map(t=>h("li",{},t)))),
