@@ -7,3 +7,11 @@ window.FIREBASE_CONFIG = {
 };
 // Put your admin Gmail below (the one you will use to add apps)
 window.ADMIN_EMAIL = "jubayedking062@gmail.com";
+
+// Payment details for sponsored listings (edit these)
+window.PAY = {
+  bkash: "01822680961",
+  nagad: "",
+  currency: "BDT",
+  prices: { "7": 200, "30": 600 }
+};
