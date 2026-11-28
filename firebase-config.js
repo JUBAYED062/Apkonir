@@ -5,3 +5,5 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "131852922833",
   appId: "1:131852922833:web:0feb1ef9820d3f4272faf0"
 };
+// Put your admin Gmail below (the one you will use to add apps)
+window.ADMIN_EMAIL = "jubayedking062@gmail.com";
