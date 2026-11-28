@@ -11,10 +11,20 @@
       "icon": "✨",
       "name": "Nova AI",
       "desc": "Your smart AI assistant. Chat, ask questions and get help instantly.",
+      "about": [
+        "Nova AI is a smart assistant you can talk to. Ask questions, get ideas and finish everyday tasks faster.",
+        "Replace this text with your own description. You can add as many paragraphs as you like."
+      ],
+      "whatsnew": ["First public release", "Faster replies", "Bug fixes"],
+      "permissions": ["Internet access"],
       "category": "ai",
+      "developer": "Your Name",
+      "package": "com.example.novaai",
       "version": "1.0",
       "size": "10 MB",
+      "android": "7.0+",
       "updated": "2026-11-28",
+      "screenshots": [],
       "apk": ""
     },
     {
@@ -22,10 +32,17 @@
       "icon": "🧰",
       "name": "Sample Tool",
       "desc": "This is a sample app. Replace it with your own app details.",
+      "about": ["This is a sample app. Copy this block to add your own app."],
+      "whatsnew": ["Sample"],
+      "permissions": [],
       "category": "tools",
+      "developer": "Your Name",
+      "package": "com.example.sample",
       "version": "0.1",
       "size": "3 MB",
+      "android": "6.0+",
       "updated": "2026-11-28",
+      "screenshots": [],
       "apk": ""
     }
   ]
