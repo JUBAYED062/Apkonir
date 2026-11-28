@@ -1,7 +1,7 @@
-// Paste your Firebase web app config here (we do this in the next step).
 window.FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyB-f4xZet-mhuFHw76sq5kn-AAs0TV9c5I",
+  authDomain: "appghor-bc43e.firebaseapp.com",
+  projectId: "appghor-bc43e",
+  messagingSenderId: "131852922833",
+  appId: "1:131852922833:web:0feb1ef9820d3f4272faf0"
 };
