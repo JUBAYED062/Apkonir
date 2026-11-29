@@ -19,3 +19,7 @@ window.PAY = {
 // Emergency switch: set to false to let everyone download without logging in
 // (use this if Firebase ever stops working).
 window.REQUIRE_LOGIN = true;
+
+// Optional: paste Google Form links here to collect app requests / submissions
+// without Firebase. Leave empty to use the built-in forms.
+window.FORMS = { request: "", submit: "" };
