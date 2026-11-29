@@ -149,9 +149,9 @@ function mergeApps(list){if(!base)return;const ids=new Set(list.map(a=>a.id));
  if(route()!=="admin")render()}
 function loadRemote(force){if(!db)return;
  const c=load("ag_fb_apps",null);
- if(!force&&c&&Date.now()-c.t<600000){mergeApps(c.apps);return}
+ if(!force&&c&&Date.now()-c.t<3600000){mergeApps(c.apps);return}
  db.collection("apps").where("published","==",true).get().then(sn=>{
-  const list=sn.docs.map(d=>Object.assign({id:d.id},d.data()));save("ag_fb_apps",{t:Date.now(),apps:list});mergeApps(list)}).catch(()=>{})}
+  const list=sn.docs.map(d=>Object.assign({id:d.id},d.data()));save("ag_fb_apps",{t:Date.now(),apps:list});mergeApps(list)}).catch(()=>{if(c&&c.apps)mergeApps(c.apps)})}
 
 function needSignIn(){return h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Sign in required"),h("p",{style:"color:var(--mute)"},"Please sign in with Google to continue."),h("button",{class:"btn",onclick:signIn},"Sign in with Google"))}
 function formView(o){
