@@ -173,7 +173,7 @@ function isAdmin(){return !!(user&&user.email&&ADMIN&&user.email.toLowerCase()==
 function isNew(a){const t=Date.parse(a.updated||"");return !!t&&Date.now()-t<14*864e5}
 function isFeat(a){return !!(a.featuredUntil&&a.featuredUntil>Date.now())}
 function mergeApps(list,cats){if(!base)return;const ids=new Set(list.map(a=>a.id));
- list.sort((a,b)=>(!!isFeat(b)-!!isFeat(a))||((b.ts||0)-(a.ts||0)));
+ list.sort((a,b)=>(!!isFeat(b)-!!isFeat(a))||((b.priority||0)-(a.priority||0))||((b.ts||0)-(a.ts||0)));
  data={categories:(cats&&cats.length?cats:base.categories),apps:[...list,...base.apps.filter(a=>!ids.has(a.id))]};
  if(route()!=="admin")render()}
 function loadRemote(force){
@@ -252,7 +252,7 @@ function pick(accept,cb,multi){const i=document.createElement("input");i.type="f
 function adminView(){
  if(!isAdmin())return h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Admin only"),h("p",{style:"color:var(--mute)"},"Sign in with the admin Google account to manage apps."),user?null:h("button",{class:"btn",onclick:signIn},"Sign in with Google"));
  if(!db)return h("div",{class:"panel"},"Database is not ready. Check the Firestore setup step.");
- const f={};let editId=null,iconData="",shots=[],editFeat=0,subId=null;
+ const f={};let editId=null,iconData="",shots=[],editFeat=0,subId=null,editTs=0;
  const lines=v=>v.split("\n").map(x=>x.trim()).filter(Boolean);
  const fld=(k,l,ph,area)=>{const p={class:"fi",placeholder:ph||""};if(area)p.rows="4";const i=h(area?"textarea":"input",p);f[k]=i;return h("label",{class:"fl"},l,i)};
  f.category=h("select",{class:"fi"},data.categories.map(c=>h("option",{value:c.id},c.name)));
@@ -264,12 +264,12 @@ function adminView(){
  const addShots=()=>{if(shots.length>=5){alert("Maximum 5 screenshots.");return}
   pick("image/*",async fl=>{for(const file of fl){if(shots.length>=5)break;try{shots.push(await imgToData(file,960,.7,false))}catch(e){alert("Could not read that image.")}}paintShots()},true)};
  const title=h("h3",{style:"margin-top:0"},"Add a new app");
- const clear=()=>{editId=null;iconData="";shots=[];editFeat=0;subId=null;apkNote.textContent="";Object.keys(f).forEach(k=>{if(k==="published")f[k].checked=true;else if(k!=="category")f[k].value=""});paintIcon();paintShots();title.textContent="Add a new app"};
- const fill=a=>{editId=a.id;editFeat=a.featuredUntil||0;f.featured.value="";title.textContent="Edit: "+a.name+(isFeat(a)?" (featured until "+new Date(a.featuredUntil).toLocaleDateString()+")":"");
+ const clear=()=>{editId=null;iconData="";shots=[];editFeat=0;subId=null;editTs=0;apkNote.textContent="";Object.keys(f).forEach(k=>{if(k==="published")f[k].checked=true;else if(k!=="category")f[k].value=""});paintIcon();paintShots();title.textContent="Add a new app"};
+ const fill=a=>{editId=a.id;editFeat=a.featuredUntil||0;editTs=a.ts||0;f.featured.value="";title.textContent="Edit: "+a.name+(isFeat(a)?" (featured until "+new Date(a.featuredUntil).toLocaleDateString()+")":"");
   ["name","desc","developer","package","version","size","android","apk"].forEach(k=>f[k].value=a[k]||"");
   iconData=String(a.icon||"").startsWith("data:")?a.icon:"";f.icon.value=iconData?"":(a.icon||"");
   f.about.value=(a.about||[]).join("\n\n");f.whatsnew.value=(a.whatsnew||[]).join("\n");f.permissions.value=(a.permissions||[]).join("\n");
-  f.category.value=a.category||"";f.published.checked=a.published!==false;shots=[...(a.screenshots||[])];
+  f.priority.value=a.priority?String(a.priority):"";f.category.value=a.category||"";f.published.checked=a.published!==false;shots=[...(a.screenshots||[])];
   if(a.hasShots)db.collection("appshots").doc(a.id).get().then(d=>{if(d.exists){shots=[...(d.data().list||[])];paintShots()}}).catch(()=>{});
   paintIcon();paintShots();window.scrollTo(0,0)};
  const listBox=h("div",{});
@@ -286,7 +286,7 @@ function adminView(){
   const fd=f.featured.value.trim();let fu=editFeat;if(fd!==""){const n=parseInt(fd,10)||0;fu=n>0?Date.now()+n*864e5:0}
   const o={featuredUntil:fu,name,desc,icon:iconData||f.icon.value.trim()||"📦",about:f.about.value.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean),whatsnew:lines(f.whatsnew.value),permissions:lines(f.permissions.value),
    category:f.category.value,developer:f.developer.value.trim(),package:f.package.value.trim(),version:f.version.value.trim(),size:f.size.value.trim(),android:f.android.value.trim(),
-   apk:f.apk.value.trim(),screenshots:[],hasShots:shots.length>0,published:f.published.checked,updated:new Date().toISOString().slice(0,10),ts:Date.now()};
+   apk:f.apk.value.trim(),screenshots:[],hasShots:shots.length>0,published:f.published.checked,updated:new Date().toISOString().slice(0,10),ts:editTs||Date.now(),priority:parseInt(f.priority.value,10)||0};
   const ops=[db.collection("apps").doc(id).set(o),shots.length?db.collection("appshots").doc(id).set({list:shots}):db.collection("appshots").doc(id).delete()];
   if(subId)ops.push(db.collection("submissions").doc(subId).update({status:"published"}));
   Promise.all(ops).then(()=>{delete shotCache[id];alert(o.published?"Published! It will appear on the site shortly.":"Saved as draft.");save("ag_fb_apps",null);clear();refresh();loadRemote(true)}).catch(e=>alert("Could not save: "+e.message))};
@@ -330,7 +330,8 @@ function adminView(){
   fld("about","About this app (blank line between paragraphs)","",true),
   fld("whatsnew","What’s new (one per line)","",true),
   fld("permissions","Permissions (one per line)","",true),
-  fld("featured","Show on top (days; 0 = remove, empty = keep)","e.g. 7"),
+  fld("featured","Show on top as Sponsored (days; 0 = remove, empty = keep)","e.g. 7"),
+  fld("priority","Order priority (bigger number = higher; empty = normal)","e.g. 10"),
   h("label",{class:"fl"},f.published," Published (untick to save as draft)"),
   h("div",{class:"row",style:"margin-top:16px"},h("button",{class:"btn",onclick:saveApp},"Publish"),h("button",{class:"btn alt",onclick:clear},"Clear form")));
  f.icon.oninput=()=>{iconData="";paintIcon()};
