@@ -106,6 +106,8 @@ nav button.on span{animation:navpop .45s ease}
 .arow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.arow b{flex:1;min-width:0}
 .tag{font-size:.75rem;background:var(--soft);color:var(--mute);border-radius:10px;padding:2px 8px}
 .btn.sm{padding:6px 14px;border-radius:10px;font-size:.88rem}
+.star{background:none;border:0;font-size:2.1rem;line-height:1;color:var(--line);cursor:pointer;padding:0 2px}
+.star.on{color:#f5a623;animation:pop .4s ease}.star:hover{color:#f5a623}
 </style>
 </head>
 <body>
@@ -186,6 +188,26 @@ function submitView(){const pay=window.PAY||{},ok=pay.bkash&&!/^YOUR/.test(pay.b
   if(!f.agree.checked)return{error:"Please tick the confirmation box."};
   return{name:n.slice(0,80),desc:d.slice(0,200),category:f.category.value,apk:a.slice(0,300),icon:f.icon.value.trim().slice(0,300),contact:c.slice(0,80),plan:pl,trx:t.slice(0,40),notes:f.notes.value.trim().slice(0,1000)}},
  done:"Your app was submitted for review. We will contact you soon."})}
+const statsCache={};
+function paintStats(s,stx){const d=h("b",{},"0");countUp(d,s.downloads||0);
+ stx.replaceChildren(h("div",{class:"stat"},d,h("small",{},"Downloads")),
+  h("div",{class:"stat"},h("b",{},s.ratingCount?(s.ratingSum/s.ratingCount).toFixed(1)+" ★ ("+s.ratingCount+")":"No ratings yet"),h("small",{},"Rating")))}
+function loadStats(a,stx){if(!db)return;
+ if(statsCache[a.id]){paintStats(statsCache[a.id],stx);return}
+ db.collection("stats").doc(a.id).get().then(d=>{const x=d.exists?d.data():{};const st={downloads:x.downloads||0,ratingSum:x.ratingSum||0,ratingCount:x.ratingCount||0};statsCache[a.id]=st;paintStats(st,stx)}).catch(()=>{})}
+function bump(a,fn){if(!db||!user)return Promise.resolve();const sr=db.collection("stats").doc(a.id);
+ return db.runTransaction(async t=>{const d=await t.get(sr),x=d.exists?d.data():{};const st={downloads:x.downloads||0,ratingSum:x.ratingSum||0,ratingCount:x.ratingCount||0};fn(st);t.set(sr,st);return st}).then(st=>{statsCache[a.id]=st})}
+function rateUI(a,box,stx){if(!db)return;
+ const rid=user?a.id+"_"+user.uid:null;let mine=0;
+ const draw=()=>box.replaceChildren(h("h3",{class:"sub"},"Rate this app"),h("div",{class:"row"},[1,2,3,4,5].map(n=>h("button",{class:"star"+(n<=mine?" on":""),"aria-label":n+" stars",onclick:()=>rate(n)},"★")),h("small",{style:"color:var(--mute)"},user?(mine?"Your rating: "+mine:"Tap a star"):"Sign in to rate")));
+ const rate=n=>{if(!user){signIn();return}
+  const rr=db.collection("ratings").doc(rid),sr=db.collection("stats").doc(a.id);
+  db.runTransaction(async t=>{const rs=await t.get(rr),ss=await t.get(sr),x=ss.exists?ss.data():{};
+   const st={downloads:x.downloads||0,ratingSum:x.ratingSum||0,ratingCount:x.ratingCount||0};
+   if(rs.exists){st.ratingSum+=n-rs.data().stars}else{st.ratingSum+=n;st.ratingCount+=1}
+   t.set(rr,{appId:a.id,uid:user.uid,stars:n,ts:Date.now()});t.set(sr,st);return st})
+  .then(st=>{mine=n;statsCache[a.id]=st;draw();paintStats(st,stx)}).catch(e=>alert("Could not save rating: "+e.message))};
+ draw();if(user)db.collection("ratings").doc(rid).get().then(d=>{if(d.exists){mine=d.data().stars;draw()}}).catch(()=>{})}
 function fmtSize(b){return b>=1e9?(b/1e9).toFixed(2)+" GB":b>=1e6?(b/1e6).toFixed(1)+" MB":Math.max(1,Math.round(b/1e3))+" KB"}
 function imgToData(file,max,q,sq){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
  let sx=0,sy=0,sw=im.width,sh=im.height;if(sq){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}
@@ -308,12 +330,13 @@ function detail(a){const isF=favs.includes(a.id);const pop=justFav===a.id;justFa
  let dl;if(!a.apk)dl=h("span",{class:"btn off"},"Coming soon");
  else if(configured&&!user)dl=h("button",{class:"btn",onclick:signIn},"Sign in to download");
  else{const lb="Download APK"+(a.size?" ("+a.size+")":"");dl=h("a",{class:"btn dl",href:a.apk,download:"",onclick:function(e){if(this.dataset.go)return;e.preventDefault();const b=this;b.classList.add("busy");b.textContent="Preparing…";
-   setTimeout(()=>{b.dataset.go="1";b.textContent="Downloading ✓";b.click();setTimeout(()=>{delete b.dataset.go;b.classList.remove("busy");b.textContent=lb},2500)},1100)}},lb)}
+   setTimeout(()=>{b.dataset.go="1";bump(a,st=>{st.downloads+=1}).catch(()=>{});b.textContent="Downloading ✓";b.click();setTimeout(()=>{delete b.dataset.go;b.classList.remove("busy");b.textContent=lb},2500)},1100)}},lb)}
  const share=()=>{const u=location.href;if(navigator.share)navigator.share({title:a.name,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>alert("Link copied"))};
  const stat=(k,v)=>v?h("div",{class:"stat"},h("b",{},v),h("small",{},k)):null;
  const info=[["Package",a.package],["Version",a.version],["File size",a.size],["Requires Android",a.android],["Updated",a.updated],["Developer",a.developer],["Category",cn&&cn.name]].filter(r=>r[1]);
- const about=a.about&&a.about.length?a.about:[a.desc],box=h("div",{}),sim=data.apps.filter(x=>x.id!==a.id&&x.category===a.category).slice(0,4);
+ const about=a.about&&a.about.length?a.about:[a.desc],box=h("div",{}),stx=h("div",{class:"stats"}),rb=h("div",{}),sim=data.apps.filter(x=>x.id!==a.id&&x.category===a.category).slice(0,4);
  document.title=a.name+" – Apkonir";
+ loadStats(a,stx);rateUI(a,rb,stx);
  const paint=list=>box.replaceChildren(...(list.length?[h("h3",{class:"sub"},"Screenshots"),h("div",{class:"shots"},list.map(src=>h("img",{src,alt:a.name+" screenshot",loading:"lazy",onclick:()=>zoom(src)})))]:[]));
  paint(a.screenshots||[]);
  if(a.hasShots&&db){if(shotCache[a.id])paint(shotCache[a.id]);else db.collection("appshots").doc(a.id).get().then(d=>{if(d.exists){shotCache[a.id]=d.data().list||[];paint(shotCache[a.id])}}).catch(()=>{})}
@@ -323,6 +346,7 @@ function detail(a){const isF=favs.includes(a.id);const pop=justFav===a.id;justFa
    h("div",{class:"stats"},stat("Version",a.version),stat("Size",a.size),stat("Android",a.android),stat("Updated",a.updated)),
    h("div",{class:"row"},dl,h("button",{class:"heart"+(pop?" pop":""),"aria-label":"Favorite",onclick:()=>{if(!isF)justFav=a.id;favs=isF?favs.filter(x=>x!==a.id):[...favs,a.id];save("ag_favs",favs);render()}},isF?"❤️":"🤍"),h("button",{class:"heart","aria-label":"Share",onclick:share},"🔗")),
    h("div",{class:"note"},"Safe install: when asked, allow “Install from unknown sources” only for apps you trust."),
+   stx,rb,
    box,
    h("div",{class:"ad"},"Ad space"),
    h("h3",{class:"sub"},"About this app"),about.map(t=>h("p",{},t)),
