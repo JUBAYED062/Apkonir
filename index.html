@@ -11,13 +11,13 @@
 <link rel="alternate icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--ac:#1565d8;--ac2:#4aa3ff;--ink:#0f1b33;--mute:#5d6b86;--bg:#f4f7fd;--card:#fff;--line:#e0e8f6;--soft:#e8f0fd}
 [data-accent=green]{--ac:#0f8f5f;--ac2:#4fd1a0}[data-accent=purple]{--ac:#6d3fd6;--ac2:#b08cff}[data-accent=orange]{--ac:#e0620d;--ac2:#ffb067}
 [data-theme=dark]{--ink:#eaf0ff;--mute:#9aa8c7;--bg:#0c1424;--card:#142038;--line:#243456;--soft:#1b2b4b}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding-bottom:84px}
+body{margin:0;font-family:"Plus Jakarta Sans","Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding-bottom:84px}
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;gap:10px;align-items:center}
 .logo{font-weight:800;font-size:1.2rem;color:var(--ac);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px}
 .search{flex:1;min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit}
@@ -114,45 +114,70 @@ nav button.on span{animation:navpop .45s ease}
 <header><div class="logo" id="logo"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1565d8"/><stop offset="1" stop-color="#4aa3ff"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#lg)"/><path d="M120 270 L256 150 L392 270" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M256 238 V374" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round"/>
 <path d="M196 318 L256 378 L316 318" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M176 430 H336" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="28" stroke-linecap="round"/></svg><span>Apk<span style="font-weight:500">onir</span></span></div><input class="search" id="q" type="search" placeholder="Search apps" aria-label="Search apps"><button class="av" id="av" aria-label="Account">👤</button></header>
+<path d="M176 430 H336" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="28" stroke-linecap="round"/></svg><span>Apk<span style="font-weight:500">onir</span></span></div><input class="search" id="q" type="search" placeholder="Search apps" aria-label="Search apps"><button class="av" id="lg" aria-label="Language" style="font-size:.8rem;font-weight:700">বাং</button><button class="av" id="av" aria-label="Account">👤</button></header>
 <main id="view"></main>
 <footer><a href="about.html">About</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><div>© <span id="yr"></span> Apkonir</div></footer>
 <nav id="nav"></nav>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const h=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p){if(k.startsWith("on"))e[k]=p[k];else e.setAttribute(k,p[k])}c.flat().filter(x=>x!=null&&x!==false).forEach(x=>e.append(x));return e};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const BN={"Home": "হোম", "Explore": "এক্সপ্লোর", "Profile": "প্রোফাইল", "Search apps": "অ্যাপ খুঁজুন", "Apps for": "অ্যাপ —", "everyday life": "দৈনন্দিন জীবন", "learning": "শেখা", "fun": "মজা", "smart work": "স্মার্ট কাজ", "apps ready to download": "টি অ্যাপ ডাউনলোডের জন্য প্রস্তুত", "Need an app built, or want to list yours?": "অ্যাপ বানাতে চান, বা আপনার অ্যাপ যোগ করতে চান?", "Request an app": "অ্যাপ অনুরোধ করুন", "Submit your app": "আপনার অ্যাপ জমা দিন", "All": "সব", "All apps": "সব অ্যাপ", "Results": "ফলাফল", "No apps found.": "কোনো অ্যাপ পাওয়া যায়নি।", "Get": "নিন", "Sponsored": "স্পনসরড", "New": "নতুন", "Ad space": "বিজ্ঞাপনের জায়গা", "View app": "অ্যাপ দেখুন", "AI": "এআই", "Tools": "টুলস", "Education": "শিক্ষা", "Games": "গেম", "Categories": "ক্যাটাগরি", "← Back": "← ফিরে যান", "Download APK": "APK ডাউনলোড", "Coming soon": "শীঘ্রই আসছে", "Sign in to download": "ডাউনলোডের জন্য সাইন ইন করুন", "Loading…": "লোড হচ্ছে…", "Preparing…": "প্রস্তুত হচ্ছে…", "Downloading ✓": "ডাউনলোড শুরু ✓", "Screenshots": "স্ক্রিনশট", "About this app": "অ্যাপ সম্পর্কে", "Permissions": "পারমিশন", "App information": "অ্যাপের তথ্য", "You may also like": "আপনার আরও ভালো লাগতে পারে", "Package": "প্যাকেজ", "Version": "ভার্সন", "File size": "ফাইল সাইজ", "Requires Android": "প্রয়োজনীয় Android", "Updated": "আপডেট", "Developer": "ডেভেলপার", "Category": "ক্যাটাগরি", "Size": "সাইজ", "Downloads": "ডাউনলোড", "Rating": "রেটিং", "No ratings yet": "এখনো রেটিং নেই", "Rate this app": "অ্যাপটি রেট করুন", "Tap a star": "একটি তারায় চাপ দিন", "Sign in to rate": "রেট করতে সাইন ইন করুন", "App not found.": "অ্যাপ পাওয়া যায়নি।", "Report a problem": "সমস্যা জানান", "Link copied": "লিংক কপি হয়েছে", "Safe install: when asked, allow “Install from unknown sources” only for apps you trust.": "নিরাপদ ইনস্টল: ফোন চাইলে “অজানা উৎস থেকে ইনস্টল” শুধু বিশ্বস্ত অ্যাপের জন্য অনুমতি দিন।", "Welcome to Apkonir": "Apkonir-এ স্বাগতম", "Sign in with Google to download apps and keep your profile and settings.": "অ্যাপ ডাউনলোড করতে এবং প্রোফাইল ও সেটিংস রাখতে Google দিয়ে সাইন ইন করুন।", "Sign in with Google": "Google দিয়ে সাইন ইন", "Favorites": "ফেভারিট", "Favorite apps": "ফেভারিট অ্যাপ", "Settings": "সেটিংস", "Open": "খুলুন", "Admin panel": "অ্যাডমিন প্যানেল", "Install Apkonir on your phone": "আপনার ফোনে Apkonir ইনস্টল করুন", "Install": "ইনস্টল", "Account": "অ্যাকাউন্ট", "Sign out": "সাইন আউট", "Your profile": "আপনার প্রোফাইল", "Theme": "থিম", "Light": "হালকা", "Dark": "গাঢ়", "Auto": "অটো", "Accent color": "মূল রঙ", "App list layout": "অ্যাপ তালিকার ধরন", "Grid": "গ্রিড", "List": "তালিকা", "Language": "ভাষা", "About": "সম্পর্কে", "Privacy Policy": "গোপনীয়তা নীতি", "Terms": "শর্তাবলী", "Sign in required": "সাইন ইন প্রয়োজন", "Please sign in with Google to continue.": "চালিয়ে যেতে Google দিয়ে সাইন ইন করুন।", "This feature is not ready yet.": "এই ফিচার এখনো প্রস্তুত নয়।", "Could not load apps. Please try again later.": "অ্যাপ লোড হয়নি। পরে আবার চেষ্টা করুন।", "Back to home": "হোমে ফিরুন", "Thank you! ✅": "ধন্যবাদ! ✅", "Send": "পাঠান", "Tell us what app you need. We will contact you with details and price.": "আপনার কী অ্যাপ দরকার তা জানান। আমরা বিস্তারিত ও দাম নিয়ে যোগাযোগ করব।", "App idea / name": "অ্যাপের আইডিয়া / নাম", "Describe what the app should do": "অ্যাপটি কী করবে তা লিখুন", "Your contact (WhatsApp / phone / email)": "আপনার যোগাযোগ (WhatsApp / ফোন / ইমেইল)", "Budget (optional)": "বাজেট (ঐচ্ছিক)", "Your request was sent. We will contact you soon.": "আপনার অনুরোধ পাঠানো হয়েছে। শীঘ্রই যোগাযোগ করব।", "Add your own Android app to Apkonir. Every app is reviewed before it goes live.": "আপনার নিজের Android অ্যাপ Apkonir-এ যোগ করুন। প্রতিটি অ্যাপ যাচাই করে তারপর প্রকাশ হয়।", "App name": "অ্যাপের নাম", "Short description": "সংক্ষিপ্ত বিবরণ", "APK download link (https)": "APK ডাউনলোড লিংক (https)", "Icon link (optional)": "আইকনের লিংক (ঐচ্ছিক)", "Plan": "প্ল্যান", "Free listing": "ফ্রি লিস্টিং", "Sponsored 7 days": "স্পনসরড ৭ দিন", "Sponsored 30 days": "স্পনসরড ৩০ দিন", "Payment Transaction ID (for sponsored)": "পেমেন্ট ট্রানজেকশন ID (স্পনসরডের জন্য)", "Anything else we should know (optional)": "আরও কিছু জানানোর থাকলে (ঐচ্ছিক)", "This is my own app, it has no malware, and I accept the Terms and Privacy Policy.": "এটি আমার নিজের অ্যাপ, এতে ম্যালওয়্যার নেই, এবং আমি শর্তাবলী ও গোপনীয়তা নীতি মানছি।", "Your app was submitted for review. We will contact you soon.": "আপনার অ্যাপ যাচাইয়ের জন্য জমা হয়েছে। শীঘ্রই যোগাযোগ করব।", "Please fill in the app idea, description and contact.": "অ্যাপের আইডিয়া, বিবরণ ও যোগাযোগ পূরণ করুন।", "Please fill in the app name, description and contact.": "অ্যাপের নাম, বিবরণ ও যোগাযোগ পূরণ করুন।", "The APK link must start with https://": "APK লিংক https:// দিয়ে শুরু হতে হবে।", "Please tick the confirmation box.": "নিশ্চিতকরণের বাক্সে টিক দিন।", "Please enter the payment Transaction ID for a sponsored listing.": "স্পনসরড লিস্টিংয়ের জন্য পেমেন্ট ট্রানজেকশন ID দিন।", "Please wait a moment and try again.": "একটু অপেক্ষা করে আবার চেষ্টা করুন।", "Sign-in is not set up yet. The site owner needs to finish the Firebase setup.": "সাইন ইন এখনো চালু হয়নি।", "Maximum 5 screenshots.": "সর্বোচ্চ ৫টি স্ক্রিনশট।"};
+const PATS=[["^Version (.+)$", "ভার্সন $1"], ["^Updated (.+)$", "আপডেট $1"], ["^Your rating: (\\d)$", "আপনার রেটিং: $1"], ["^(\\d+) apps$", "$1টি অ্যাপ"], ["^What’s new in (.+)$", "$1-এ নতুন কী আছে"], ["^What’s new$", "নতুন কী আছে"], ["^Download APK( \\(.+\\))$", "APK ডাউনলোড$1"], ["^Could not send: (.+)$", "পাঠানো যায়নি: $1"], ["^Could not save rating: (.+)$", "রেটিং সেভ হয়নি: $1"], ["^Sign-in failed: (.+)$", "সাইন ইন ব্যর্থ: $1"]].map(([r,t])=>[new RegExp(r),t]);
+let lang=load("ag_lang","en");
+function trStr(str){if(lang!=="bn"||!str)return str;const t=String(str).trim();if(!t)return str;
+ let r=BN[t];if(r===undefined){for(const [re,to] of PATS){if(re.test(t)){r=t.replace(re,to);break}}}
+ return r===undefined?str:String(str).replace(t,r)}
+function trNode(n){const v=trStr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+function trTree(root){if(lang!=="bn")return;
+ if(root.nodeType===3){trNode(root);return}
+ if(root.nodeType!==1)return;
+ const els=[root,...root.querySelectorAll("*")];
+ els.forEach(e=>["placeholder","aria-label","title"].forEach(a=>{if(e.hasAttribute(a)){const v=e.getAttribute(a),x=trStr(v);if(x!==v)e.setAttribute(a,x)}}));
+ const w=document.createTreeWalker(root,4);let nd;while(nd=w.nextNode())trNode(nd)}
+function startI18n(){
+ document.documentElement.lang=lang;
+ const lg=$("lg");lg.textContent=lang==="bn"?"EN":"বাং";lg.onclick=()=>{save("ag_lang",lang==="bn"?"en":"bn");location.reload()};
+ if(lang!=="bn")return;
+ trTree(document.body);
+ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(trTree))).observe(document.body,{childList:true,subtree:true});
+ const _al=window.alert;window.alert=m=>_al.call(window,trStr(String(m)))}
 let data={categories:[],apps:[]},cat="all",user=null,auth=null,installEvt=null,db=null,base=null;
 let S=Object.assign({theme:"light",accent:"blue",layout:"grid"},load("ag_settings",{}));
 let favs=load("ag_favs",[]);
-const cfg=window.FIREBASE_CONFIG||{};
-const configured=!!(window.firebase&&cfg.apiKey&&!cfg.apiKey.startsWith("YOUR"));
-if(configured){firebase.initializeApp(cfg);auth=firebase.auth();if(firebase.firestore)db=firebase.firestore();auth.onAuthStateChanged(u=>{user=u;paintAv();render()})}
+let configured=false,fbPending=true,authReady=false,cacheShown=false;
+function loadScript(src){return new Promise((res,rej)=>{const e=document.createElement("script");e.src=src;e.onload=res;e.onerror=rej;document.head.append(e)})}
+function initFirebase(){
+ const cfg=window.FIREBASE_CONFIG||{};
+ if(!cfg.apiKey||String(cfg.apiKey).startsWith("YOUR")){fbPending=false;authReady=true;return Promise.resolve()}
+ const V="https://www.gstatic.com/firebasejs/10.12.2/";
+ return loadScript(V+"firebase-app-compat.js").then(()=>Promise.all([loadScript(V+"firebase-auth-compat.js"),loadScript(V+"firebase-firestore-compat.js")])).then(()=>{
+  firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();configured=true;fbPending=false;
+  auth.onAuthStateChanged(u=>{user=u;authReady=true;paintAv();render()});loadRemote()}).catch(()=>{fbPending=false;authReady=true;render()})}
 function applySettings(){const d=document.documentElement;
  const dark=S.theme==="dark"||(S.theme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
  d.dataset.theme=dark?"dark":"light";d.dataset.accent=S.accent;save("ag_settings",S)}
 function paintAv(){const b=$("av");b.replaceChildren(user&&user.photoURL?h("img",{src:user.photoURL,alt:"",referrerpolicy:"no-referrer"}):"👤")}
-function signIn(){if(!configured){alert("Sign-in is not set up yet. The site owner needs to finish the Firebase setup.");return}
+function signIn(){if(fbPending){alert("Please wait a moment and try again.");return}if(!configured){alert("Sign-in is not set up yet. The site owner needs to finish the Firebase setup.");return}
  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert("Sign-in failed: "+e.message))}
 
 const ADMIN=String(window.ADMIN_EMAIL||"").toLowerCase();
 function isAdmin(){return !!(user&&user.email&&ADMIN&&user.email.toLowerCase()===ADMIN)}
+function isNew(a){const t=Date.parse(a.updated||"");return !!t&&Date.now()-t<14*864e5}
 function isFeat(a){return !!(a.featuredUntil&&a.featuredUntil>Date.now())}
 function mergeApps(list){if(!base)return;const ids=new Set(list.map(a=>a.id));
  list.sort((a,b)=>(!!isFeat(b)-!!isFeat(a))||((b.ts||0)-(a.ts||0)));
  data={categories:base.categories,apps:[...list,...base.apps.filter(a=>!ids.has(a.id))]};
  if(route()!=="admin")render()}
-function loadRemote(force){if(!db)return;
+function loadRemote(force){
  const c=load("ag_fb_apps",null);
- if(!force&&c&&Date.now()-c.t<3600000){mergeApps(c.apps);return}
+ if(!force&&c&&c.apps&&!cacheShown){cacheShown=true;mergeApps(c.apps)}
+ if(!db)return;
+ if(!force&&c&&Date.now()-c.t<3600000)return;
  db.collection("apps").where("published","==",true).get().then(sn=>{
-  const list=sn.docs.map(d=>Object.assign({id:d.id},d.data()));save("ag_fb_apps",{t:Date.now(),apps:list});mergeApps(list)}).catch(()=>{if(c&&c.apps)mergeApps(c.apps)})}
-
+  const list=sn.docs.map(d=>Object.assign({id:d.id},d.data()));save("ag_fb_apps",{t:Date.now(),apps:list});mergeApps(list)}).catch(()=>{})}
 function needSignIn(){return h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Sign in required"),h("p",{style:"color:var(--mute)"},"Please sign in with Google to continue."),h("button",{class:"btn",onclick:signIn},"Sign in with Google"))}
 function formView(o){
  if(!configured||!db)return h("div",{class:"panel"},"This feature is not ready yet.");
@@ -256,6 +281,10 @@ function adminView(){
   const ops=[db.collection("apps").doc(id).set(o),shots.length?db.collection("appshots").doc(id).set({list:shots}):db.collection("appshots").doc(id).delete()];
   if(subId)ops.push(db.collection("submissions").doc(subId).update({status:"published"}));
   Promise.all(ops).then(()=>{delete shotCache[id];alert(o.published?"Published! It will appear on the site shortly.":"Saved as draft.");save("ag_fb_apps",null);clear();refresh();loadRemote(true)}).catch(e=>alert("Could not save: "+e.message))};
+ const exportApps=()=>db.collection("apps").where("published","==",true).get().then(sn=>{
+  const apps=sn.docs.map(d=>Object.assign({id:d.id},d.data()));
+  const blob=new Blob([JSON.stringify({categories:data.categories,apps},null,1)],{type:"application/json"});
+  const u=URL.createObjectURL(blob),el=document.createElement("a");el.href=u;el.download="apps.json";document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}).catch(e=>alert("Could not export: "+e.message));
  const reqBox=h("div",{}),subBox=h("div",{});
  const fillSub=(sid,s)=>{clear();subId=sid;title.textContent="Review submission: "+s.name;f.name.value=s.name||"";f.desc.value=s.desc||"";f.apk.value=s.apk||"";
   f.icon.value=/^https?:/.test(s.icon||"")?s.icon:"";f.category.value=s.category||"";f.featured.value=/30/.test(s.plan||"")?"30":/7/.test(s.plan||"")?"7":"";
@@ -287,7 +316,7 @@ function adminView(){
   h("div",{class:"row",style:"margin-top:16px"},h("button",{class:"btn",onclick:saveApp},"Publish"),h("button",{class:"btn alt",onclick:clear},"Clear form")));
  f.icon.oninput=()=>{iconData="";paintIcon()};
  paintIcon();paintShots();refresh();loadInbox();
- return h("div",{},h("button",{class:"back",onclick:()=>go("profile")},"← Back"),panel,h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Your apps"),listBox),h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"App requests"),reqBox),h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Submissions from developers"),subBox))}
+ return h("div",{},h("button",{class:"back",onclick:()=>go("profile")},"← Back"),panel,h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Your apps"),listBox),h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Fast loading and backup"),h("p",{style:"color:var(--mute)"},"Download apps.json and upload it to GitHub. The site then loads instantly and still shows your apps if Firebase is ever unavailable."),h("button",{class:"btn",onclick:exportApps},"Download apps.json")),h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"App requests"),reqBox),h("div",{class:"panel"},h("h3",{style:"margin-top:0"},"Submissions from developers"),subBox))}
 let animCards=true,justFav=null,rotT=null;
 const WORDS=["everyday life","learning","fun","smart work"];
 function countUp(el,n){let t0=null;const f=t=>{t0=t0||t;const p=Math.min((t-t0)/700,1);el.textContent=Math.round(n*p);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
@@ -311,7 +340,7 @@ function render(){const r=route(),v=$("view");v.replaceChildren();document.title
  if(r==="submit")return v.append(submitView());
  v.append(...home());startIntro()}
 function card(a){const c=h("div",{class:"card",tabindex:"0",onclick:()=>go("app/"+a.id),onkeydown:e=>{if(e.key==="Enter")go("app/"+a.id)}},
-  iconEl(a),h("div",{},h("h4",{},a.name,isFeat(a)&&h("span",{class:"tag",style:"margin-left:6px"},"Sponsored")),h("small",{},a.desc.length>60?a.desc.slice(0,58)+"…":a.desc)),h("div",{class:"get"},"Get"));return c}
+  iconEl(a),h("div",{},h("h4",{},a.name,isFeat(a)&&h("span",{class:"tag",style:"margin-left:6px"},"Sponsored"),isNew(a)&&h("span",{class:"tag",style:"margin-left:6px;background:var(--ac);color:#fff"},"New")),h("small",{},a.desc.length>60?a.desc.slice(0,58)+"…":a.desc)),h("div",{class:"get"},"Get"));return c}
 function home(){const q=$("q").value.trim().toLowerCase();
  const items=data.apps.filter(a=>(cat==="all"||a.category===cat)&&(!q||(a.name+a.desc).toLowerCase().includes(q)));
  const an=animCards;animCards=false;const f=data.apps[0],out=[];
@@ -328,6 +357,7 @@ function explore(){return h("div",{},h("h3",{class:"sec"},"Categories"),h("div",
 function detail(a){const isF=favs.includes(a.id);const pop=justFav===a.id;justFav=null;
  const cn=data.categories.find(c=>c.id===a.category);
  let dl;if(!a.apk)dl=h("span",{class:"btn off"},"Coming soon");
+ else if(fbPending||(configured&&!authReady))dl=h("span",{class:"btn off"},"Loading…");
  else if(configured&&!user)dl=h("button",{class:"btn",onclick:signIn},"Sign in to download");
  else{const lb="Download APK"+(a.size?" ("+a.size+")":"");dl=h("a",{class:"btn dl",href:a.apk,download:"",onclick:function(e){if(this.dataset.go)return;e.preventDefault();const b=this;b.classList.add("busy");b.textContent="Preparing…";
    setTimeout(()=>{b.dataset.go="1";bump(a,st=>{st.downloads+=1}).catch(()=>{});b.textContent="Downloading ✓";b.click();setTimeout(()=>{delete b.dataset.go;b.classList.remove("busy");b.textContent=lb},2500)},1100)}},lb)}
@@ -347,6 +377,7 @@ function detail(a){const isF=favs.includes(a.id);const pop=justFav===a.id;justFa
    h("div",{class:"row"},dl,h("button",{class:"heart"+(pop?" pop":""),"aria-label":"Favorite",onclick:()=>{if(!isF)justFav=a.id;favs=isF?favs.filter(x=>x!==a.id):[...favs,a.id];save("ag_favs",favs);render()}},isF?"❤️":"🤍"),h("button",{class:"heart","aria-label":"Share",onclick:share},"🔗")),
    h("div",{class:"note"},"Safe install: when asked, allow “Install from unknown sources” only for apps you trust."),
    stx,rb,
+   h("div",{style:"margin-top:12px"},h("a",{class:"btn alt sm",href:"mailto:"+(window.ADMIN_EMAIL||"")+"?subject="+encodeURIComponent("Report: "+a.name)},"Report a problem")),
    box,
    h("div",{class:"ad"},"Ad space"),
    h("h3",{class:"sub"},"About this app"),about.map(t=>h("p",{},t)),
@@ -372,16 +403,18 @@ function settings(){const dots=[["blue","#1565d8"],["green","#0f8f5f"],["purple"
  return h("div",{},h("button",{class:"back",onclick:()=>go("profile")},"← Back"),h("div",{class:"panel"},
   h("div",{class:"row sp"},"Theme",seg("theme",[["light","Light"],["dark","Dark"],["system","Auto"]])),
   h("div",{class:"row sp"},"Accent color",h("div",{class:"seg"},dots.map(([k,c])=>h("button",{class:"dot"+(S.accent===k?" on":""),style:"background:"+c,"aria-label":k,onclick:()=>{S.accent=k;applySettings();render()}})))),
-  h("div",{class:"row sp"},"App list layout",seg("layout",[["grid","Grid"],["list","List"]]))))}
+  h("div",{class:"row sp"},"App list layout",seg("layout",[["grid","Grid"],["list","List"]])),
+  h("div",{class:"row sp"},"Language",h("div",{class:"seg"},[["en","English"],["bn","বাংলা"]].map(([v,l])=>h("button",{class:lang===v?"on":"",onclick:()=>{if(lang!==v){save("ag_lang",v);location.reload()}}},l))))))}
 $("logo").onclick=()=>{cat="all";$("q").value="";go("home")};
 $("av").onclick=()=>go("profile");
 $("q").oninput=()=>{if(route()!=="home")go("home");else render()};
 window.onhashchange=()=>{render();window.scrollTo(0,0)};
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(route()==="profile")render()});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(S.theme==="system")applySettings()});
-$("yr").textContent=new Date().getFullYear();applySettings();paintAv();
+$("yr").textContent=new Date().getFullYear();startI18n();applySettings();paintAv();
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 $("view").append(...[0,1,2,3].map(()=>h("div",{class:"card sk"},h("div",{class:"ico"}),h("div",{style:"flex:1"},h("div",{class:"skl"}),h("div",{class:"skl s"})))));
+initFirebase();
 fetch("apps.json").then(r=>r.json()).then(j=>{base=j;data=j;render();loadRemote()}).catch(()=>{$("view").textContent="Could not load apps. Please try again later."});
 </script>
 </body>
