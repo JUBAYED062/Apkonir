@@ -19,7 +19,7 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:"Plus Jakarta Sans","Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding-bottom:84px}
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;gap:10px;align-items:center}
-.logo{font-weight:800;font-size:1.2rem;color:var(--ac);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.logo{font-weight:800;font-size:1.2rem;color:#1565d8;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px}
 .search{flex:1;min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit}
 .av{width:38px;height:38px;border-radius:50%;border:0;background:var(--soft);color:var(--ac);font-size:1.1rem;cursor:pointer;overflow:hidden;padding:0;flex:none}
 .av img{width:100%;height:100%;object-fit:cover}
@@ -108,13 +108,18 @@ nav button.on span{animation:navpop .45s ease}
 .btn.sm{padding:6px 14px;border-radius:10px;font-size:.88rem}
 .star{background:none;border:0;font-size:2.1rem;line-height:1;color:var(--line);cursor:pointer;padding:0 2px}
 .star.on{color:#f5a623;animation:pop .4s ease}.star:hover{color:#f5a623}
+.logo .lk{color:var(--ink)}.logo .lt{color:var(--ac);font-weight:500}
+[data-theme=dark] .logo .lt{color:var(--ac2)}
+.logo svg{border-radius:9px;filter:drop-shadow(0 2px 5px #1565d866)}
+[data-theme=dark] .logo svg{outline:2px solid #ffffff55;filter:none}
+[data-theme=dark] .logo{color:#8cc2ff}
 </style>
 </head>
 <body>
 <header><div class="logo" id="logo"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1565d8"/><stop offset="1" stop-color="#4aa3ff"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#lg)"/><path d="M120 270 L256 150 L392 270" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M256 238 V374" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round"/>
 <path d="M196 318 L256 378 L316 318" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M176 430 H336" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="28" stroke-linecap="round"/></svg><span>Apk<span style="font-weight:500">onir</span></span></div><input class="search" id="q" type="search" placeholder="Search apps" aria-label="Search apps"><button class="av" id="lg" aria-label="Language" style="font-size:.8rem;font-weight:700">বাং</button><button class="av" id="av" aria-label="Account">👤</button></header>
+<path d="M176 430 H336" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="28" stroke-linecap="round"/></svg><span><span class="lk">Apk</span><span class="lt">onir</span></span></div><input class="search" id="q" type="search" placeholder="Search apps" aria-label="Search apps"><button class="av" id="lg" aria-label="Language" style="font-size:.8rem;font-weight:700">বাং</button><button class="av" id="av" aria-label="Account">👤</button></header>
 <main id="view"></main>
 <footer><a href="about.html">About</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><div>© <span id="yr"></span> Apkonir</div></footer>
 <nav id="nav"></nav>
@@ -357,8 +362,8 @@ function explore(){return h("div",{},h("h3",{class:"sec"},"Categories"),h("div",
 function detail(a){const isF=favs.includes(a.id);const pop=justFav===a.id;justFav=null;
  const cn=data.categories.find(c=>c.id===a.category);
  let dl;if(!a.apk)dl=h("span",{class:"btn off"},"Coming soon");
- else if(fbPending||(configured&&!authReady))dl=h("span",{class:"btn off"},"Loading…");
- else if(configured&&!user)dl=h("button",{class:"btn",onclick:signIn},"Sign in to download");
+ else if(window.REQUIRE_LOGIN!==false&&(fbPending||(configured&&!authReady)))dl=h("span",{class:"btn off"},"Loading…");
+ else if(window.REQUIRE_LOGIN!==false&&configured&&!user)dl=h("button",{class:"btn",onclick:signIn},"Sign in to download");
  else{const lb="Download APK"+(a.size?" ("+a.size+")":"");dl=h("a",{class:"btn dl",href:a.apk,download:"",onclick:function(e){if(this.dataset.go)return;e.preventDefault();const b=this;b.classList.add("busy");b.textContent="Preparing…";
    setTimeout(()=>{b.dataset.go="1";bump(a,st=>{st.downloads+=1}).catch(()=>{});b.textContent="Downloading ✓";b.click();setTimeout(()=>{delete b.dataset.go;b.classList.remove("busy");b.textContent=lb},2500)},1100)}},lb)}
  const share=()=>{const u=location.href;if(navigator.share)navigator.share({title:a.name,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>alert("Link copied"))};
