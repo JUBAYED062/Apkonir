@@ -15,3 +15,7 @@ window.PAY = {
   currency: "BDT",
   prices: { "7": 200, "30": 600 }
 };
+
+// Emergency switch: set to false to let everyone download without logging in
+// (use this if Firebase ever stops working).
+window.REQUIRE_LOGIN = true;
