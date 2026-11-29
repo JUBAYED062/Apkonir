@@ -1,22 +1,23 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About Apkonir – Apkonir</title><meta name="theme-color" content="#1565d8">
-<link rel="icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--ac:#1565d8;--ink:#0f1b33;--mute:#5d6b86;--bg:#f4f7fd;--card:#fff;--line:#e0e8f6}
-@media(prefers-color-scheme:dark){:root{--ink:#eaf0ff;--mute:#9aa8c7;--bg:#0c1424;--card:#142038;--line:#243456}}
-*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
-header{padding:14px 16px;border-bottom:1px solid var(--line)}header a{color:var(--ac);font-weight:800;text-decoration:none;font-size:1.2rem}
+@media(prefers-color-scheme:dark){:root{--ink:#eaf0ff;--mute:#9aa8c7;--bg:#0c1424;--card:#142038;--line:#243456;--ac:#8cc2ff}}
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans","Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.75}
+header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+header a{color:var(--ac);font-weight:800;text-decoration:none;font-size:1.2rem}
+#lb{border:1px solid var(--line);background:var(--card);color:var(--ac);border-radius:20px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
 main{max-width:760px;margin:0 auto;padding:18px 16px 40px}
 article{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
-h1{margin:0 0 4px;font-size:1.6rem}h2{margin:24px 0 6px;font-size:1.15rem}p,li{color:var(--ink)}small{color:var(--mute)}
-a{color:var(--ac)}ul{padding-left:20px}
+h1{margin:0 0 4px;font-size:1.6rem}h2{margin:24px 0 6px;font-size:1.15rem}small{color:var(--mute)}
+a{color:var(--ac)}ul{padding-left:20px}[hidden]{display:none!important}
 </style></head><body>
-<header><a href="./">Apkonir</a></header>
+<header><a href="./">Apkonir</a><button id="lb" aria-label="Language">বাং</button></header>
 <main><article>
-<h1>About Apkonir</h1><small>Last updated: November 28, 2026</small>
-
+<div class="en"><h1>About Apkonir</h1><small>Last updated: November 29, 2026</small>
 <p>Apkonir is a small, free home for useful Android apps, including Nova AI and apps built on user requests. Browse, sign in with Google, and download the APK you want.</p>
 <h2>How to install an APK safely</h2>
 <ul>
@@ -31,5 +32,25 @@ a{color:var(--ac)}ul{padding-left:20px}
 <p>Email <a href="mailto:jubayedking062@gmail.com">jubayedking062@gmail.com</a>.</p>
 <h2>Legal</h2>
 <p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></p>
-<p><a href="./">← Back to Apkonir</a></p>
-</article></main></body></html>
+<p><a href="./">← Back to Apkonir</a></p></div>
+<div class="bn" hidden><h1>Apkonir সম্পর্কে</h1><small>সর্বশেষ হালনাগাদ: ২৯ নভেম্বর ২০২৬</small>
+
+<p>Apkonir কাজের Android অ্যাপের একটি ছোট, ফ্রি ঠিকানা, যেখানে Nova AI এবং ইউজারদের চাহিদায় বানানো অ্যাপ আছে। ঘুরে দেখুন, Google দিয়ে সাইন ইন করুন, আর পছন্দের APK ডাউনলোড করুন।</p>
+<h2>নিরাপদে APK ইনস্টল করার নিয়ম</h2>
+<ul>
+<li>শুধু এই ওয়েবসাইট থেকে ডাউনলোড করুন। অচেনা কারও পাঠানো বা এলোমেলো লিংকের ফাইল ইনস্টল করবেন না।</li>
+<li>ফোন চাইলে ইনস্টলের মুহূর্তের জন্য আপনার ব্রাউজারকে “অজানা অ্যাপ ইনস্টল” করার অনুমতি দিন। সাধারণত Settings → Apps → Special access → Install unknown apps এ পাবেন (ফোনভেদে পথ আলাদা)।</li>
+<li>ইনস্টলের আগে অ্যাপ পেজে নাম, ভার্সন ও ফাইল সাইজ মিলিয়ে নিন।</li>
+<li>অ্যাপ কী কী পারমিশন চায় দেখুন। সাধারণ টুল অপ্রয়োজনীয় পারমিশন চাইলে ইনস্টল করবেন না।</li>
+<li>Google Play Protect চালু রাখুন। ইনস্টলের আগে virustotal.com-এ ফাইল স্ক্যানও করতে পারেন।</li>
+<li>সন্দেহজনক কিছু দেখলে অ্যাপ আনইনস্টল করুন এবং আমাদের জানান।</li>
+</ul>
+<h2>সমস্যা জানান বা অ্যাপ চান</h2>
+<p>ইমেইল করুন: <a href="mailto:jubayedking062@gmail.com">jubayedking062@gmail.com</a></p>
+<h2>আইনি</h2>
+<p><a href="privacy.html">গোপনীয়তা নীতি</a> · <a href="terms.html">শর্তাবলী</a></p>
+<p><a href="./">← Apkonir-এ ফিরে যান</a></p></div>
+</article></main>
+<script>(function(){var l="en",b=document.getElementById("lb");try{l=JSON.parse(localStorage.getItem("ag_lang"))||"en"}catch(e){}
+function set(x){document.documentElement.lang=x;document.querySelectorAll(".en").forEach(function(e){e.hidden=x==="bn"});document.querySelectorAll(".bn").forEach(function(e){e.hidden=x!=="bn"});b.textContent=x==="bn"?"EN":"বাং"}
+b.onclick=function(){l=l==="bn"?"en":"bn";try{localStorage.setItem("ag_lang",JSON.stringify(l))}catch(e){}set(l)};set(l)})();</script></body></html>
